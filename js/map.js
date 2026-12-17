@@ -125,6 +125,10 @@ class CityMap {
    }
    for(const [k,tile] of this.tiles)if(!active.has(k)){tile.onload=tile.onerror=null;tile.remove();this.tiles.delete(k)}
    this.position();this.ready()
+   if(!this.loaded){
+     cancelAnimationFrame(this.frame)
+     this.frame=requestAnimationFrame(()=>drawSketch(this.sketch,w,h,this.center,this.zoom,!!this.choose))
+   }
  }
  ready(){
    let list=[...this.tiles.values()]
@@ -137,4 +141,65 @@ class CityMap {
    if(!loaded)this.credit.querySelector('button').onclick=()=>{this.tiles.clear();this.base.replaceChildren();this.mode='';this.render()}
  }
  destroy(){this.resize.disconnect();cancelAnimationFrame(this.frame)}
+}
+// Skema dekoratif hanya untuk orientasi saat ubin peta belum tersedia.
+function drawSketch(canvas,w,h,center,z,form){
+ const d=Math.min(window.devicePixelRatio,2)
+ canvas.width=w*d;canvas.height=h*d
+ const c=canvas.getContext('2d');c.scale(d,d)
+ c.fillStyle='#edf0ee';c.fillRect(0,0,w,h)
+ const [cx,cy]=xy(center,z),[x,y]=xy(HOME,z),s=2**(z-13)
+ c.translate(w/2+x-cx,h/2+y-cy);c.scale(s,s)
+ if(z<10||z>15||form||Math.abs(x-cx)>1450*s||Math.abs(y-cy)>1300*s)return
+ let seed=42
+ const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+ const line=(p,color,width)=>{c.strokeStyle=color;c.lineWidth=width;c.stroke(new Path2D(p))}
+ const land=(p,col)=>{c.fillStyle=col;c.fill(new Path2D(p))}
+ c.lineJoin=c.lineCap='round'
+ c.fillStyle='#e9edeb';c.fillRect(-1000,-900,2000,1800)
+ for(let i=0;i<180;i++){
+   let x=rnd()*1500-750,y=rnd()*1200-600
+   if(Math.abs(x)<230&&Math.abs(y)<200&&rnd()<.8)continue
+   c.save();c.translate(x,y);c.rotate(rnd()*Math.PI)
+   c.fillStyle=['#c4e7cc','#d3e9cc','#d5e9ca','#c9e8d5'][i%4];c.fillRect(0,0,12+rnd()*45,10+rnd()*34);c.restore()
+ }
+ for(let i=-6;i<=5;i++)for(let j=-5;j<=4;j++){
+   c.save();c.translate(142*i,142*j);c.beginPath();c.rect(-3,-3,150,150);c.clip();c.translate(72,72);c.rotate(rnd()*1.7-.8)
+   c.strokeStyle='#fcfdfd';c.lineWidth=1.6
+   for(let a=-105;a<110;a+=6+rnd()*11){
+     c.beginPath();c.moveTo(a,-112);c.lineTo(a+rnd()*8-4,rnd()*59-30);c.lineTo(a+rnd()*12-6,111);c.stroke()
+   }
+   for(let a=-100;a<110;a+=14+rnd()*23){
+     c.beginPath();c.moveTo(-110,a);c.lineTo(10,a+rnd()*9);c.lineTo(115,a+rnd()*14);c.stroke()
+   }
+   c.restore()
+ }
+ land('M-800 -700L-279 -670 -350 -360 -330 -301 -290 -279 -320 -250 -298 -231 -326 -220 -375 -142 -448 -120 -415 -75 -446 -30 -487 70 -544 200 -733 450Z M-650 700L-602 89 -392 111 -354 78 -311 82 -299 129 -266 123 -224 177 -168 177 -158 246 -123 280 -178 330 -198 422 -132 550Z M800 -550L483 -450 422 -283 478 -250 446 -156 564 -144 595 106 740 160Z M800 560L365 511 328 394 384 311 451 216 425 134 502 78 645 116Z','#c1e4c3')
+ for(let i=0;i<200;i++){
+   const x=rnd()*1400-700,y=rnd()*1200-600
+   if((x< -380||x>510||x< -190&&y>163)&&y<460){c.beginPath();c.ellipse(x,y,15+rnd()*73,10+rnd()*49,rnd()*6,0,Math.PI*2);c.fillStyle=i%2?'#b4dfbb66':'#d6ebc977';c.fill()}
+ }
+ line('M-90 -600Q-50 -390 -76 -312T-59 -191T-16 -68T-29 25T-40 110T-68 287 M336 -560 Q310 -230 169 -134T91 13T59 163T85 331','#a5d8ee',3.5)
+ const roads=['M-600 -248L-368 -168 -313 -139 -213 -123 -155 -70 -83 -25 -6 7 79 52 203 73 268 93 433 98 680 56',
+ 'M-102 -605L-93 -348 -117 -247 -97 -195 -47 -155 -45 -121 -31 -61 -56 -37 -37 2 -8 30 -31 103 -55 133 -54 207 -29 265',
+ 'M-550 292L-279 32 -262 -30 -229 -106 -235 -241 -155 -341 65 -335 135 -309 211 -282 284 -213 277 -148 328 -66 317 5 372 131 387 237 502 411',
+ 'M-60 -36L3 -81 58 -105 112 -128 177 -123 252 -155 367 -162 507 -200',
+ 'M-707 21L-480 28 -404 5 -275 33 -183 3 -170 45 -101 29 -45 37 -21 86 32 167 57 207 139 197 193 221 251 245 335 332 371 348 490 512',
+ 'M75 -533L46 -376 64 -317 51 -244 50 -207 24 -138 44 -95 24 -43 7 15 1 50 -40 108 -83 142 -114 215 -218 376',
+ 'M-208 -121L-153 -199 -96 -193 2 -203 88 -195 139 -197 170 -166 218 -121 200 -39 234 96 278 210 317 295',
+ 'M-350 94L-183 100 -107 52 -37 4 -5 -26 41 -15 103 3 205 71 234 86 287 89 413 209',
+ 'M-56 181L12 134 84 78 118 3 168 -31 184 -110 228 -213 320 -361 483 -497']
+ for(const p of roads){line(p,'#d3d8d6',6);line(p,'#fff',4.8)}
+ for(const i of [1,2,4]){line(roads[i],'#ead498',6.3);line(roads[i],'#ffebae',4.4)}
+ land('M-738 890L-199 515 -211 422 -183 375 -121 321 -101 321 -92 287 -80 284 -76 263 -59 251 -42 257 -14 235 -9 244 11 232 29 237 49 228 60 237 82 224 88 235 124 214 160 226 185 249 210 246 254 269 270 295 293 313 299 341 321 332 357 367 344 396 381 428 368 467 428 488 430 508 577 881Z','#a7d9f4')
+ land('M-57 321L-53 304 -31 290 -16 296 -13 313 -48 326Z M43 419L46 398 66 375 83 394 70 415Z','#c2e3bf')
+ c.textAlign='center';c.lineWidth=3
+ function label(t,x,y,size,color,weight=500,angle=0){
+   c.save();c.translate(x,y);c.rotate(angle);c.font=weight+' '+size+'px Inter, Segoe UI, sans-serif'
+   c.strokeStyle='rgba(255,255,255,.89)';c.strokeText(t,0,0);c.fillStyle=color;c.fillText(t,0,0);c.restore()
+ }
+ for(const [t,x,y] of [['RAJABASA',-168,-294],['KEDATON',-43,-171],['WAY HALIM',101,-119],['SUKARAME',241,-222],['KEMILING',-346,32],['LANGKAPURA',-238,-91],['TANJUNG KARANG',-96,-41],['ENGGAL',-3,87],['SUKABUMI',307,-18],['BUMI WARAS',143,163],['TELUK BETUNG',-79,194],['PANJANG',339,211],['TANJUNG SENANG',113,-341]])label(t,x,y,11,'#69767e',600)
+ for(const [t,x,y,a] of [['Jl. Teuku Umar',-46,-103,1.23],['Jl. Imam Bonjol',-148,-58,.56],['Jl. Soekarno Hatta',301,-96,1.11],['Jl. Yos Sudarso',208,222,.39],['Jl. Sultan Agung',99,-130,-.33],['Jl. Raden Intan',-71,31,-.58]])label(t,x,y,11,'#68767c',500,a)
+ label('Bandar Lampung',12,22,23,'#424f60',650)
+ label('Teluk Lampung',140,336,15,'#4b95bb',500,-.14)
 }

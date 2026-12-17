@@ -1,0 +1,36 @@
+'use strict';
+
+/*
+ * MODEL
+ * Laporan adalah kelas abstrak. Setiap jenis masalah punya subkelas sendiri
+ * yang menentukan label, instansi tujuan, dan bobot bahayanya (polimorfisme).
+ * Status, riwayat, dukungan, dan komentar disimpan sebagai field privat (#)
+ * sehingga hanya bisa diubah lewat method (enkapsulasi).
+ */
+
+const STATUS = ['Dilaporkan', 'Diproses', 'Selesai'];
+
+
+class Laporan {
+
+  constructor(data) {
+    if (new.target === Laporan) {
+      throw new Error('Laporan bersifat abstrak. Gunakan subkelasnya, misalnya LaporanBanjir.');
+    }
+    this.id = data.id;
+    this.judul = data.judul;
+    this.deskripsi = data.deskripsi;
+    this.wilayah = data.wilayah;
+    this.alamat = data.alamat;
+    this.lat = data.lat;
+    this.lng = data.lng;
+    this.dibuat = data.dibuat ?? Date.now();
+  }
+
+  // ---- wajib di-override subkelas ----
+  get kategori() { throw new Error('kategori belum didefinisikan'); }
+  get label() { throw new Error('label belum didefinisikan'); }
+  get instansi() { throw new Error('instansi belum didefinisikan'); }
+  bobotBahaya() { return 0; }
+
+}

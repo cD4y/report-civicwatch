@@ -17,6 +17,12 @@ main{height:calc(100vh - var(--nav));height:calc(100dvh - var(--nav));display:fl
 .toolbar{padding:24px var(--pad) 18px;border-bottom:1px solid var(--line);position:relative;background:white;z-index:1}
 .row{gap:10px;margin-bottom:18px}h1{font-size:1.42rem;letter-spacing:-.75px;line-height:1.25;font-weight:730}
 #count{background:#eaf1ff;color:#245fdc;font-weight:650;font-size:.84rem;line-height:24px;padding:0 9px;border-radius:20px}.sort{margin-left:auto;gap:6px;font-size:.865rem;color:#526078;height:28px}.sort svg{width:16px}
+.search,.filters button,.field input,.field textarea,.field select,.input,.admin select{border:1px solid #dce2ea;border-radius:10px}
+.search{background:#f7f9fc;color:#7e8ca0;height:45px;padding:0 13px;gap:10px}
+.search input{width:100%;border:none;background:transparent;outline:none;min-width:0;color:var(--ink);font-size:.92rem}
+.search:focus-within,.field input:focus,.field textarea:focus,.input:focus,.field select:focus{border-color:#6da2ff;outline:none;box-shadow:0 0 0 3px #347bff14;background:#fff}
+::placeholder{color:#8290a4;opacity:1}
+kbd{font:500 13px Inter,"Segoe UI",sans-serif;border:1px solid #e2e7ef;background:white;min-width:21px;line-height:21px;text-align:center;border-radius:5px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 #count{font-size:.78rem;white-space:nowrap}

@@ -88,6 +88,8 @@ class Aplikasi {
       b.title = label;
     }
 
+    const namaWilayah = wilayah || (kata || this.#punyaSaya || v.some(r => !r.isContoh) ? 'Semua wilayah' : 'Bandar Lampung');
+    $('.city span').textContent = namaWilayah.split(',')[0];
     $('.legend').innerHTML = KATEGORI.map(k =>
       '<button data-cat="' + k + '" aria-pressed="' + (k === kategori) + '" class="' + (kategori === k ? 'on' : kategori ? 'dim' : '') + '">' +
       '<span class="dot" style="--color:' + WARNA_KATEGORI[k][1] + '"></span>' + WARNA_KATEGORI[k][0] + '</button>').join('');
@@ -208,6 +210,16 @@ class Aplikasi {
   }
 
   #bukaMenu(k, b) {
+    if (k === 'city') {
+      const daftarWilayah = [...new Set(this.#repo.semua()
+        .filter(r => (!this.#punyaSaya || r.milikSaya) && (this.#saring.contoh || !r.isContoh))
+        .map(r => r.wilayah))].sort();
+      return this.#menu(b, 'Pilih wilayah', [['', 'Semua wilayah', 'map'], ['@', 'Pusat Bandar Lampung', 'pin'], ...daftarWilayah.map(a => [a, a])], this.#saring.wilayah, v => {
+        this.#saring.wilayah = v === '@' ? '' : v;
+        this.tampilkan(true, true);
+        if (v === '@') this.#peta.go();
+      });
+    }
     const opsi = {
       category: [['', 'Semua Kategori', 'grid'], ...KATEGORI.map(x => [x, WARNA_KATEGORI[x][0], x])],
       status: [['', 'Semua Status'], ...STATUS.map((s, i) => [String(i), s])],

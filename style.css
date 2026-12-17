@@ -40,6 +40,9 @@ kbd{font:500 13px Inter,"Segoe UI",sans-serif;border:1px solid #e2e7ef;backgroun
 .title:after{position:absolute;content:"";inset:0}
 .place{display:flex;gap:5px;font-size:.845rem;color:#66758b;line-height:1.42;letter-spacing:-.12px}.place svg{width:14px;height:15px}
 .meta{gap:4px;margin-top:10px}
+.badge{font-size:.777rem;font-weight:600;line-height:24px;padding:0 10px;border-radius:50px;gap:6px;color:#2864d9;background:#eaf2ff;white-space:nowrap}
+.badge:before,.dot{display:inline-block;content:"";width:7px;height:7px;flex:none;background:currentColor;border-radius:50%}.badge.s1{color:#b46c08;background:#fff4dc}.badge.s2{color:#078655;background:#e0f7ed}.badge.s1:before{background:#f4aa19}
+.line{gap:14px}.mini{position:relative;color:#68768a;font-weight:500;gap:5px;font-size:.815rem;min-height:25px;z-index:1}.voted,.voted svg{color:var(--blue);fill:#e5efff}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 .wrapimg{position:relative;align-self:center;flex:none}.wrapimg>span{position:absolute;left:4px;bottom:4px;padding:2px 6px;background:#152441c9;color:white;border-radius:5px;font-size:.75rem}

@@ -42,4 +42,21 @@ class LaporanRepository {
     return this.#daftar.find(l => l.id === id);
   }
 
+  tambah(data) {
+    const laporan = buatLaporan({ ...data, id: this.#nomorBaru(), dibuat: Date.now(), milikSaya: true });
+    this.#daftar.unshift(laporan);
+    try {
+      this.simpan();
+    } catch (e) {
+      this.#daftar.shift();
+      throw e;
+    }
+    return laporan;
+  }
+
+
+  #nomorBaru() {
+    const terbesar = this.#daftar.reduce((m, l) => Math.max(m, parseInt(l.id.slice(3), 10) || 0), 0);
+    return 'LK-' + String(terbesar + 1).padStart(4, '0');
+  }
 }

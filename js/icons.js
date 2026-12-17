@@ -33,3 +33,7 @@ const WARNA_KATEGORI = {
   fasilitas: ['Fasilitas Publik', '#8a5aeb', '#7940d6'],
   rawan: ['Rawan Kecelakaan', '#ed4c50', '#d5353c'],
 };
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+}

@@ -48,3 +48,10 @@ class LaporanJalanRusak extends Laporan {
   get instansi() { return 'Dinas Pekerjaan Umum'; }
   bobotBahaya() { return 5; }
 }
+
+class LaporanSampah extends Laporan {
+  get kategori() { return 'sampah'; }
+  get label() { return 'Sampah'; }
+  get instansi() { return 'Dinas Lingkungan Hidup'; }
+  bobotBahaya() { return 3; }
+}

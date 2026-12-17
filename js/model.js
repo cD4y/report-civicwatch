@@ -69,3 +69,18 @@ class LaporanRawanKecelakaan extends Laporan {
   get instansi() { return 'Dinas Perhubungan dan Satlantas'; }
   bobotBahaya() { return 8; }
 }
+
+// Factory: memilih subkelas yang tepat berdasarkan kategori.
+const JENIS_LAPORAN = {
+  banjir: LaporanBanjir,
+  jalan: LaporanJalanRusak,
+  sampah: LaporanSampah,
+  fasilitas: LaporanFasilitasPublik,
+  rawan: LaporanRawanKecelakaan,
+};
+
+function buatLaporan(data) {
+  const Kelas = JENIS_LAPORAN[data.kategori];
+  if (!Kelas) throw new Error('Kategori tidak dikenal: ' + data.kategori);
+  return new Kelas(data);
+}

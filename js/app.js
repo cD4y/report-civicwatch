@@ -11,6 +11,18 @@ const $$ = s => [...document.querySelectorAll(s)];
 const tombolAksi = s => $('[data-act="' + s + '"]');
 const KATEGORI = Object.keys(WARNA_KATEGORI);
 
+const tanggal = t => new Date(t).toLocaleString('id-ID', {
+  day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
+});
+
+function waktuLalu(t) {
+  const n = Math.max(0, Math.floor((Date.now() - t) / 60000));
+  if (n < 1) return 'Baru saja';
+  if (n < 60) return n + ' mnt lalu';
+  if (n < 1440) return Math.floor(n / 60) + ' jam lalu';
+  if (n < 10080) return Math.floor(n / 1440) + ' hari lalu';
+  return new Date(t).toLocaleString('id-ID', { month: 'short', day: 'numeric' });
+}
 
 class Aplikasi {
   #repo;
@@ -38,6 +50,80 @@ class Aplikasi {
     $('#webfont').media = 'all';
     this.#peta = new CityMap($('#map'));
 
+    this.tampilkan(true, true);
+  }
+
+  // ================= daftar & peta =================
+  tampilkan(gulirKeAtas = true, pasPeta = false) {
+    const { status, kategori, urutan, periode, contoh, wilayah } = this.#saring;
+    const kata = this.query.value;
+    const semua = this.#repo.semua();
+
+    this.#terlihat = semua.filter(r =>
+      (!this.#punyaSaya || r.milikSaya) &&
+      (contoh || !r.isContoh) &&
+      (!wilayah || r.wilayah === wilayah) &&
+      (!kategori || r.kategori === kategori) &&
+      (status === '' || String(r.status) === status) &&
+      (!periode || Date.now() - r.dibuat <= periode * 86400000) &&
+      r.cocok(kata)
+    );
+    this.#terlihat.sort((a, b) => b.dibuat - a.dibuat);
+    if (urutan === 'Terlama') this.#terlihat.reverse();
+    if (urutan === 'Terpopuler') this.#terlihat.sort((a, b) => b.dukungan - a.dukungan);
+
+    const v = this.#terlihat;
+    $('h1').textContent = this.#punyaSaya ? 'Laporan Saya' : 'Laporan Warga';
+    $('nav [data-act=mine]').classList.toggle('active', this.#punyaSaya);
+    $('nav [data-act=all]').classList.toggle('active', !this.#punyaSaya);
+    $('#count').textContent = v.length + (v.length && v.every(r => r.isContoh) ? ' contoh' : '');
+
+
+
+    const posisi = this.feed.scrollTop;
+    this.feed.innerHTML = v.length ? v.map(r => this.#kartu(r)).join('') : this.#kosong(semua);
+    this.feed.scrollTop = gulirKeAtas ? 0 : posisi;
+  }
+
+  #kosong(semua) {
+    const belumPunya = this.#punyaSaya && !semua.some(r => r.milikSaya);
+    const belumAda = !semua.some(r => this.#saring.contoh || !r.isContoh);
+    return '<div class="empty">' + icon(belumPunya || belumAda ? 'file' : 'search', 38) +
+      '<h3>' + (belumPunya ? 'Belum ada laporan Anda' : belumAda ? 'Belum ada laporan warga' : 'Laporan tidak ditemukan') + '</h3>' +
+      (belumPunya ? 'Laporan yang dikirim dari browser ini akan muncul di sini.' : belumAda ? 'Laporkan masalah pertama di lingkungan Anda.' : 'Coba kata kunci lain atau atur ulang filter.') + '<br>' +
+      (belumPunya || belumAda
+        ? '<button class="primary" data-act="new">' + icon('plus') + 'Buat Laporan</button>'
+        : '<button class="secondary" data-act="reset">Atur ulang filter</button>') + '</div>';
+  }
+
+  #labelKategori(k) {
+    return '<span class="cat" style="--tone:' + WARNA_KATEGORI[k][2] + '">' + icon(k, 16, 2.2) + WARNA_KATEGORI[k][0] + '</span>';
+  }
+
+  #lencanaStatus(i) {
+    return '<span class="badge s' + i + '">' + STATUS[i] + '</span>';
+  }
+
+  #gambar(r) {
+    if (r.isContoh) {
+      return '<div role="img" aria-label="Ilustrasi ' + r.label + '" class="photo sprite" style="--pos:' + (r.contoh % 3) * 50 + '% ' + Math.floor(r.contoh / 3) * 100 + '%"></div>';
+    }
+    if (r.foto) return '<img class="photo" loading="lazy" alt="Foto laporan" src="' + r.foto + '">';
+    return '<div class="photo" style="--tone:' + WARNA_KATEGORI[r.kategori][1] + '">' + icon(r.kategori, 37) + '</div>';
+  }
+
+  #kartu(r) {
+    const tandaContoh = r.isContoh && this.#terlihat.some(x => !x.isContoh) ? '<span>Contoh</span>' : '';
+    return '<article class="report" data-id="' + r.id + '">' +
+      '<div class="wrapimg">' + this.#gambar(r) + tandaContoh + '</div>' +
+      '<div class="copy"><div class="info">' + this.#labelKategori(r.kategori) +
+      '<time title="' + tanggal(r.dibuat) + '">' + waktuLalu(r.dibuat) + '</time></div>' +
+      '<button class="title">' + esc(r.judul) + '</button>' +
+      '<span class="place">' + icon('pin', 15) + '<span class="one">' + esc(r.wilayah) + '</span></span>' +
+      '<div class="meta">' + this.#lencanaStatus(r.status) + '<div class="line">' +
+      '<button data-act="vote" class="mini ' + (r.didukung ? 'voted' : '') + '" aria-label="' + (r.didukung ? 'Batalkan dukungan' : 'Dukung laporan') + '" aria-pressed="' + r.didukung + '">' + icon('like', 16) + r.dukungan + '</button>' +
+      '<button class="mini" data-act="comments" aria-label="Lihat ' + r.komentar.length + ' komentar">' + icon('chat', 16) + r.komentar.length + '</button>' +
+      '</div></div></div></article>';
   }
 
 }

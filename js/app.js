@@ -236,6 +236,47 @@ class Aplikasi {
     });
   }
 
+  // ================= dialog =================
+  #bersihkanDialog() {
+    if (this.#pemilih) this.#pemilih.destroy();
+    this.#pemilih = null;
+    this.#detailId = null;
+    const t = $('#toast');
+    if (t && this.modal.contains(t)) { document.body.append(t); t.hidden = true; }
+  }
+
+  #dialog(judul, isi, kaki = '', besar = false) {
+    this.#bersihkanDialog();
+    this.#tutupMenu();
+    this.modal.classList.toggle('large', besar);
+    this.modal.innerHTML = '<div class="details-head"><h2 id="dialogtitle">' + judul + '</h2><button data-act="close" class="x" aria-label="Tutup">' + icon('close') + '</button></div>' +
+      '<div class="dbody">' + isi + '</div>' + (kaki ? '<div class="dialog-footer">' + kaki + '</div>' : '');
+    if (!this.modal.open) this.modal.showModal();
+    $('.dbody').scrollTop = 0;
+  }
+
+  #tombolKirim(teks, id = 'form') {
+    return '<button class="secondary" data-act="close">Batal</button><button type="submit" class="primary" form="' + id + '">' + teks + '</button>';
+  }
+
+  #jaga(form, fn) {
+    form.onsubmit = async e => {
+      e.preventDefault();
+      const tombol = $('[form="' + form.id + '"]') || form.querySelector('[type=submit]');
+      if (tombol && tombol.disabled) return;
+      if (tombol) tombol.disabled = true;
+      try {
+        await fn(new FormData(form));
+      } catch (err) {
+        const el = form.querySelector('.error');
+        if (el) { el.textContent = err.message; el.scrollIntoView({ block: 'nearest' }); }
+        else this.toast(err.message);
+      } finally {
+        if (tombol) tombol.disabled = false;
+      }
+    };
+  }
+
   toast(teks) {
     const el = $('#toast');
     clearTimeout(this.#timerToast);
@@ -275,6 +316,7 @@ class Aplikasi {
     if (['profile', 'city', 'layers', 'sort', 'category', 'status'].includes(k)) { this.#bukaMenu(k, b); return; }
     if (k === 'all') this.#beranda();
     else if (k === 'mine') this.#beranda(true);
+    else if (k === 'close') this.modal.close();
     else if (k === 'switch') this.#tampilPeta(!this.main.classList.contains('showmap'));
     else if (k === 'expand') this.#perluas(!this.main.classList.contains('expanded'));
     else if (k === 'reset') { this.#aturUlangSaring(); this.tampilkan(true, true); }
@@ -292,6 +334,7 @@ class Aplikasi {
   }
 
   #pasangEvent() {
+    this.modal.addEventListener('close', () => { if (!this.modal.open) this.#bersihkanDialog(); });
     for (const nama of ['mouseover', 'mouseout']) {
       this.main.addEventListener(nama, e => {
         const el = e.target.closest('[data-id]');

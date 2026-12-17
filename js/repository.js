@@ -54,6 +54,10 @@ class LaporanRepository {
     return laporan;
   }
 
+  reset() {
+    localStorage.removeItem(this.#kunci);
+    this.#muat();
+  }
 
   #nomorBaru() {
     const terbesar = this.#daftar.reduce((m, l) => Math.max(m, parseInt(l.id.slice(3), 10) || 0), 0);

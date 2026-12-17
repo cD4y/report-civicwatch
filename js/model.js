@@ -41,3 +41,10 @@ class LaporanBanjir extends Laporan {
   get instansi() { return 'BPBD Kota Bandar Lampung'; }
   bobotBahaya() { return 8; }
 }
+
+class LaporanJalanRusak extends Laporan {
+  get kategori() { return 'jalan'; }
+  get label() { return 'Jalan Rusak'; }
+  get instansi() { return 'Dinas Pekerjaan Umum'; }
+  bobotBahaya() { return 5; }
+}

@@ -50,6 +50,7 @@ class Aplikasi {
     $('#webfont').media = 'all';
     this.#peta = new CityMap($('#map'));
 
+    this.#tampilPeta(false);
     this.tampilkan(true, true);
   }
 
@@ -140,6 +141,12 @@ class Aplikasi {
     const a = Math.min(...lats), b = Math.max(...lats), c = Math.min(...lngs), d = Math.max(...lngs);
     const zoom = Math.log2(360 / 256 * Math.min((peta.el.clientWidth - 90) / Math.max(.005, d - c), (peta.el.clientHeight - 180) / Math.max(.005, b - a)));
     peta.go([(a + b) / 2, (c + d) / 2], Math.min(15, zoom));
+  }
+
+  #tampilPeta(on) {
+    this.main.classList.toggle('showmap', on);
+    tombolAksi('switch').innerHTML = on ? icon('list', 18) + 'Lihat Daftar' : icon('map', 18) + 'Lihat Peta';
+    if (on) this.#pasPeta();
   }
 
 }

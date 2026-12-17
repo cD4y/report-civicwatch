@@ -50,6 +50,7 @@ class Aplikasi {
     $('#webfont').media = 'all';
     this.#peta = new CityMap($('#map'));
 
+    this.#pasangEvent();
     this.#tampilPeta(false);
     this.tampilkan(true, true);
   }
@@ -143,6 +144,11 @@ class Aplikasi {
     peta.go([(a + b) / 2, (c + d) / 2], Math.min(15, zoom));
   }
 
+  #aturUlangSaring() {
+    Object.assign(this.#saring, { kategori: '', status: '', periode: 0, wilayah: '', urutan: 'Terbaru' });
+    this.query.value = '';
+  }
+
   #tampilPeta(on) {
     this.main.classList.toggle('showmap', on);
     tombolAksi('switch').innerHTML = on ? icon('list', 18) + 'Lihat Daftar' : icon('map', 18) + 'Lihat Peta';
@@ -158,6 +164,53 @@ class Aplikasi {
     b.setAttribute('aria-label', teks);
   }
 
+  #beranda(punyaSaya = false) {
+    this.#punyaSaya = punyaSaya;
+    this.#aturUlangSaring();
+    this.#perluas(false);
+    this.#tampilPeta(false);
+    this.tampilkan(true, true);
+  }
+
+  // ================= menu tarik-turun =================
+  #tutupMenu() {
+    if (this.#menuAktif) this.#menuAktif.setAttribute('aria-expanded', 'false');
+    this.#menuAktif = null;
+    this.drop.hidden = true;
+  }
+
+  toast(teks) {
+    const el = $('#toast');
+    clearTimeout(this.#timerToast);
+    if (this.modal.open) this.modal.append(el); else document.body.append(el);
+    el.textContent = teks;
+    el.hidden = false;
+    this.#timerToast = setTimeout(() => (el.hidden = true), 3800);
+  }
+
+
+  // ================= event =================
+  async #klik(e) {
+    if (this.drop.contains(e.target)) return;
+    const b = e.target.closest('[data-act]'), sama = b && b === this.#menuAktif;
+    this.#tutupMenu();
+    if (sama) return;
+    const id = e.target.closest('[data-id]')?.dataset.id;
+    const k = b?.dataset.act;
+
+    if (k === 'all') this.#beranda();
+    else if (k === 'mine') this.#beranda(true);
+    else if (k === 'switch') this.#tampilPeta(!this.main.classList.contains('showmap'));
+    else if (k === 'expand') this.#perluas(!this.main.classList.contains('expanded'));
+    else if (k === 'reset') { this.#aturUlangSaring(); this.tampilkan(true, true); }
+  }
+
+  #pasangEvent() {
+    document.addEventListener('click', ev => this.#klik(ev).catch(err => this.toast(err.message)));
+    this.mobile.addEventListener('change', () => {
+      this.#perluas(false); this.#tampilPeta(false); requestAnimationFrame(() => this.#pasPeta());
+    });
+  }
 }
 
 new Aplikasi(new LaporanRepository());

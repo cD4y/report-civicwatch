@@ -149,6 +149,15 @@ class Aplikasi {
     if (on) this.#pasPeta();
   }
 
+  #perluas(on) {
+    this.main.classList.toggle('expanded', on);
+    const b = tombolAksi('expand');
+    b.innerHTML = icon(on ? 'shrink' : 'expand');
+    const teks = on ? 'Tampilkan daftar' : 'Perluas peta';
+    b.title = teks;
+    b.setAttribute('aria-label', teks);
+  }
+
 }
 
 new Aplikasi(new LaporanRepository());

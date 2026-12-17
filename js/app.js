@@ -286,6 +286,16 @@ class Aplikasi {
     this.#timerToast = setTimeout(() => (el.hidden = true), 3800);
   }
 
+  #panduan() {
+    this.#dialog('Panduan LaporKita', '<div class="help">' +
+      '<h3>' + icon('map') + 'Temukan laporan</h3><p>Cari judul, lokasi, atau nomor laporan. Pilih penanda peta atau foto untuk melihat rinciannya. Jika masalahnya sama, beri dukungan atau tambahkan komentar.</p>' +
+      '<h3>' + icon('plus') + 'Buat laporan</h3><p>Pilih kategori dan tulis kondisi yang terlihat. Tandai lokasi kejadian di peta atau isi koordinat. Foto bersifat opsional. Hindari menampilkan data pribadi.</p>' +
+      '<h3>' + icon('building') + 'Diteruskan ke instansi</h3><p>Setiap kategori punya instansi tujuan: banjir ke BPBD, jalan rusak ke Dinas PU, sampah ke Dinas Lingkungan Hidup, fasilitas publik ke Dinas Perkim, dan rawan kecelakaan ke Dinas Perhubungan.</p>' +
+      '<h3>' + icon('status') + 'Arti status</h3><p>Dilaporkan berarti laporan tersimpan. Diproses berarti petugas sedang menindaklanjuti. Selesai berarti petugas menandainya tuntas.</p>' +
+      '<h3>' + icon('help') + 'Tentang data</h3><p>Data tersimpan di browser ini saja. Matikan data contoh lewat Filter lainnya untuk melihat laporan warga saja.</p>' +
+      '</div>', '<button class="primary" data-act="close">Mengerti</button>');
+  }
+
   #gps() {
     return new Promise((resolve, reject) => {
       if (!navigator.geolocation) return reject(new Error('GPS tidak tersedia. Pilih titik di peta.'));
@@ -316,6 +326,7 @@ class Aplikasi {
     if (['profile', 'city', 'layers', 'sort', 'category', 'status'].includes(k)) { this.#bukaMenu(k, b); return; }
     if (k === 'all') this.#beranda();
     else if (k === 'mine') this.#beranda(true);
+    else if (k === 'help') this.#panduan();
     else if (k === 'close') this.modal.close();
     else if (k === 'switch') this.#tampilPeta(!this.main.classList.contains('showmap'));
     else if (k === 'expand') this.#perluas(!this.main.classList.contains('expanded'));

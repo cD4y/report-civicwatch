@@ -61,6 +61,8 @@ button.city{padding:0 14px;gap:9px;width:auto;font-size:.92rem;font-weight:620;l
 .legend button{font-size:.815rem;letter-spacing:-.1px;color:#374358;gap:7px;height:34px;padding:0 9px;border-radius:7px}
 .dot{width:10px;height:10px;background:var(--color)}.legend button:hover,.legend button.on{color:#14294b;background:#edf3fc}.legend button.dim{opacity:.5}
 .expanded .side,.mode{display:none}
+#dropdown{position:fixed;z-index:40;border-radius:13px;border:1px solid var(--line);background:white;padding:6px;box-shadow:0 8px 30px #14284623;min-width:175px;overflow:auto;max-height:min(410px,65vh)}
+#dropdown button{display:flex;justify-content:start;width:100%;height:40px;gap:10px;padding:0 10px;border-radius:8px;font-size:.89rem;font-weight:500}#dropdown button:hover,#dropdown button.chosen{background:#f1f6ff;color:var(--blue)}#dropdown button.chosen svg:last-child{margin-left:auto}#dropdown b{display:block;font-size:.86rem;padding:8px 10px;color:var(--muted)}#dropdown hr{border:0;border-top:1px solid var(--line)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 button.city{width:auto}

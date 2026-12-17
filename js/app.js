@@ -207,6 +207,17 @@ class Aplikasi {
 
   #pasangEvent() {
     document.addEventListener('click', ev => this.#klik(ev).catch(err => this.toast(err.message)));
+    document.addEventListener('keydown', e => {
+      if (this.modal.open) return;
+      if (e.key === 'Escape') {
+        if (this.#menuAktif) this.#tutupMenu();
+        else if (this.main.classList.contains('expanded')) this.#perluas(false);
+        else if (this.main.classList.contains('showmap')) this.#tampilPeta(false);
+      }
+      if (e.key === '/' && !e.ctrlKey && !e.metaKey && e.target !== this.query && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) {
+        e.preventDefault(); this.#perluas(false); this.#tampilPeta(false); this.query.focus();
+      }
+    });
     this.query.addEventListener('input', () => {
       clearTimeout(this.#timerCari);
       this.#timerCari = setTimeout(() => this.tampilkan(true, true), 180);

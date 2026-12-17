@@ -14,6 +14,8 @@ const STATUS = ['Dilaporkan', 'Diproses', 'Selesai'];
 class Laporan {
   #status;
   #riwayat;
+  #dukungan;
+  #didukung;
 
   constructor(data) {
     if (new.target === Laporan) {
@@ -29,6 +31,8 @@ class Laporan {
     this.dibuat = data.dibuat ?? Date.now();
     this.#status = data.status ?? 0;
     this.#riwayat = data.riwayat ?? [{ status: 0, waktu: this.dibuat }];
+    this.#dukungan = data.dukungan ?? 0;
+    this.#didukung = !!data.didukung;
   }
 
   // ---- wajib di-override subkelas ----
@@ -40,6 +44,8 @@ class Laporan {
   // ---- getter untuk field privat ----
   get status() { return this.#status; }
   get namaStatus() { return STATUS[this.#status]; }
+  get dukungan() { return this.#dukungan + (this.#didukung ? 1 : 0); }
+  get didukung() { return this.#didukung; }
   get riwayat() { return this.#riwayat.map(r => ({ ...r })); }
 
   ubahStatus(baru) {
@@ -48,6 +54,11 @@ class Laporan {
     this.#status = baru;
     this.#riwayat.push({ status: baru, waktu: Date.now() });
     return true;
+  }
+
+  toggleDukungan() {
+    this.#didukung = !this.#didukung;
+    return this.#didukung;
   }
 }
 

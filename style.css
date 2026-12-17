@@ -23,6 +23,11 @@ main{height:calc(100vh - var(--nav));height:calc(100dvh - var(--nav));display:fl
 .search:focus-within,.field input:focus,.field textarea:focus,.input:focus,.field select:focus{border-color:#6da2ff;outline:none;box-shadow:0 0 0 3px #347bff14;background:#fff}
 ::placeholder{color:#8290a4;opacity:1}
 kbd{font:500 13px Inter,"Segoe UI",sans-serif;border:1px solid #e2e7ef;background:white;min-width:21px;line-height:21px;text-align:center;border-radius:5px}
+.filters{margin-top:12px;gap:9px}.filters button{height:40px;gap:7px;padding:0 11px;flex:1.07;font-size:.84375rem;font-weight:550;color:#3a485e;min-width:0}
+.filters button:nth-child(2){flex:1}.filters button:last-child{flex:none;width:41px;padding:0}.filters button:hover,.filters button.on,.filters button[aria-expanded=true]{background:#f3f7ff;color:var(--blue);border-color:#aacaff}
+.filters button svg:first-child{width:17px}.filters button svg:nth-child(3){width:14px;margin-left:auto}.filters button:last-child svg{width:19px}.filters span,.one{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 #count{font-size:.78rem;white-space:nowrap}
+.filters button{font-size:.88rem}.filters button svg:nth-child(3){min-width:15px}
+.filters button.on{padding-inline:8px;gap:5px}.filters button.on span{font-size:.82rem}.filters button.on:first-child svg:first-child{display:none}

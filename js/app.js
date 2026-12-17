@@ -220,6 +220,10 @@ class Aplikasi {
         if (v === '@') this.#peta.go();
       });
     }
+    if (k === 'layers') {
+      return this.#menu(b, 'Tampilan peta', [['normal', 'Berwarna', 'layers'], ['mono', 'Monokrom', 'map']],
+        this.#peta.el.classList.contains('mono') ? 'mono' : 'normal', v => this.#peta.el.classList.toggle('mono', v === 'mono'));
+    }
     const opsi = {
       category: [['', 'Semua Kategori', 'grid'], ...KATEGORI.map(x => [x, WARNA_KATEGORI[x][0], x])],
       status: [['', 'Semua Status'], ...STATUS.map((s, i) => [String(i), s])],

@@ -105,6 +105,19 @@ class Laporan {
       didukung: this.#didukung, komentar: this.#komentar,
     };
   }
+
+  // Validasi data formulir sebelum laporan dibuat.
+  static periksa(d) {
+    if (!JENIS_LAPORAN[d.kategori]) return 'Pilih kategori masalah.';
+    if (!d.judul || d.judul.length < 5) return 'Judul minimal 5 karakter.';
+    if (!d.deskripsi || d.deskripsi.length < 10) return 'Deskripsi minimal 10 karakter.';
+    if (!d.wilayah || d.wilayah.length < 3) return 'Isi kecamatan dan kota.';
+    if (!d.alamat || d.alamat.length < 5) return 'Isi alamat atau patokan, minimal 5 karakter.';
+    if (!Number.isFinite(d.lat) || !Number.isFinite(d.lng) || Math.abs(d.lat) > 85 || Math.abs(d.lng) > 180) {
+      return 'Pilih titik kejadian di peta atau isi koordinat.';
+    }
+    return null;
+  }
 }
 
 class LaporanBanjir extends Laporan {

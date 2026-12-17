@@ -62,6 +62,14 @@ class Laporan {
   get komentar() { return [...this.#komentar]; }
   get isContoh() { return this.contoh !== null; }
 
+  // Prioritas = bobot bahaya jenis masalah + banyaknya warga yang mendukung.
+  prioritas() {
+    const skor = this.bobotBahaya() + Math.min(this.dukungan, 20) / 4;
+    if (skor >= 10) return 'Tinggi';
+    if (skor >= 6) return 'Sedang';
+    return 'Rendah';
+  }
+
   ubahStatus(baru) {
     if (!Number.isInteger(baru) || STATUS[baru] === undefined) throw new Error('Status tidak dikenal.');
     if (baru === this.#status) return false;

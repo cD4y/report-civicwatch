@@ -411,6 +411,7 @@ class Aplikasi {
     }
   }
 
+  // ================= formulir laporan baru =================
   #gps() {
     return new Promise((resolve, reject) => {
       if (!navigator.geolocation) return reject(new Error('GPS tidak tersedia. Pilih titik di peta.'));
@@ -421,6 +422,47 @@ class Aplikasi {
     });
   }
 
+  #formulir() {
+    const opsiKategori = KATEGORI.map(k => '<option value="' + k + '" ' + (this.#saring.kategori === k ? 'selected' : '') + '>' + WARNA_KATEGORI[k][0] + '</option>').join('');
+    this.#dialog('Buat laporan', `<form id="form" novalidate>
+      <label class="field">Kategori masalah<select name="kategori" required><option value="">Pilih kategori</option>${opsiKategori}</select></label>
+      <label class="field">Judul laporan<input required name="judul" minlength="5" maxlength="90" placeholder="Contoh, jalan berlubang dekat pasar"></label>
+      <label class="field">Deskripsi<textarea name="deskripsi" required minlength="10" maxlength="1500" rows="3" placeholder="Ceritakan kondisi, waktu kejadian, dan dampaknya."></textarea></label>
+      <div class="fieldrow"><label class="field">Kecamatan dan kota<input name="wilayah" required minlength="3" maxlength="85" placeholder="Kedaton, Bandar Lampung"></label>
+      <label class="field">Alamat atau patokan<input name="alamat" required minlength="5" maxlength="180" placeholder="Jl. Teuku Umar, dekat halte"></label></div>
+      <div class="fieldrow coords"><label class="field">Lintang<input type="number" name="lat" min="-85" max="85" required step="any" placeholder="-5.410800"></label>
+      <label class="field">Bujur<input name="lng" type="number" required min="-180" max="180" step="any" placeholder="105.263700"></label></div>
+      <p class="muted" style="margin-top:12px">Hindari mencantumkan data pribadi pada laporan, foto, dan komentar.</p><div class="error" role="alert"></div></form>`,
+      this.#tombolKirim('Kirim Laporan'), true);
+
+    const form = $('#form'), lat = form.elements.lat, lng = form.elements.lng, loc = $('#loc');
+
+    this.#jaga(form, fd => {
+      const data = Object.fromEntries(fd);
+      for (const k of ['judul', 'deskripsi', 'wilayah', 'alamat']) data[k] = String(data[k] || '').trim();
+      data.lat = data.lat === '' ? NaN : +data.lat;
+      data.lng = data.lng === '' ? NaN : +data.lng;
+      const salah = Laporan.periksa(data);
+      if (salah) throw new Error(salah);
+
+      const r = this.#repo.tambah(data);
+      this.#dialog('Laporan tersimpan',
+        '<div class="success">' + icon('status', 58) + '<h2>Terima kasih sudah melapor!</h2>' +
+        '<p>Laporan Anda diteruskan ke <b>' + r.instansi + '</b> dengan prioritas <b>' + r.prioritas().toLowerCase() + '</b>. Simpan nomor ini untuk mengecek perkembangannya.</p>' +
+        '<button id="copy" class="code">' + r.id + icon('copy', 17) + '</button></div>',
+        '<button data-act="close" class="secondary">Tutup</button><button id="open" class="primary">Lihat Laporan</button>');
+      $('#copy').onclick = async () => {
+        try { await navigator.clipboard.writeText(r.id); this.toast('Nomor laporan disalin.'); }
+        catch (e) { this.toast('Nomor laporan Anda ' + r.id); }
+      };
+      $('#open').onclick = () => this.#detail(r.id);
+      this.#aturUlangSaring();
+      this.#punyaSaya = true;
+      this.#tampilPeta(false);
+      this.#perluas(false);
+      this.tampilkan(true, true);
+    });
+  }
 
   // ================= event =================
   #sorot(el, on) {
@@ -442,6 +484,7 @@ class Aplikasi {
     if (k === 'all') this.#beranda();
     else if (k === 'mine') this.#beranda(true);
     else if (k === 'help') this.#panduan();
+    else if (k === 'new') this.#formulir();
     else if (k === 'close') this.modal.close();
     else if (k === 'switch') this.#tampilPeta(!this.main.classList.contains('showmap'));
     else if (k === 'expand') this.#perluas(!this.main.classList.contains('expanded'));

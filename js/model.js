@@ -36,6 +36,9 @@ class Laporan {
     this.alamat = data.alamat;
     this.lat = data.lat;
     this.lng = data.lng;
+    this.foto = data.foto ?? null;        // data URL foto unggahan
+    this.contoh = data.contoh ?? null;    // indeks foto ilustrasi untuk data contoh
+    this.milikSaya = !!data.milikSaya;
     this.dibuat = data.dibuat ?? Date.now();
     this.#status = data.status ?? 0;
     this.#riwayat = data.riwayat ?? [{ status: 0, waktu: this.dibuat }];
@@ -57,6 +60,7 @@ class Laporan {
   get didukung() { return this.#didukung; }
   get riwayat() { return this.#riwayat.map(r => ({ ...r })); }
   get komentar() { return [...this.#komentar]; }
+  get isContoh() { return this.contoh !== null; }
 
   ubahStatus(baru) {
     if (!Number.isInteger(baru) || STATUS[baru] === undefined) throw new Error('Status tidak dikenal.');

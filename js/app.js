@@ -405,6 +405,16 @@ class Aplikasi {
       finally { b.disabled = false; }
     }
     else if (k === 'in' || k === 'out') this.#peta.scale(k === 'in' ? 1 : -1);
+    else if (k === 'see') {
+      const r = this.#repo.cari(this.#detailId);
+      this.modal.close();
+      if (this.mobile.matches) this.#tampilPeta(true);
+      if (!this.#terlihat.some(x => x.id === r.id)) {
+        this.#punyaSaya = false; this.#aturUlangSaring(); this.#saring.contoh = true; this.tampilkan();
+      }
+      this.#peta.go([r.lat, r.lng], 16);
+      $('.marker[data-id="' + r.id + '"]')?.focus({ preventScroll: true });
+    }
     else if (k === 'vote' || k === 'dv') this.#dukung(id || this.#detailId);
     else if (id) this.#detail(id, k === 'comments');
     else if (e.target.closest('[data-cat]')) {

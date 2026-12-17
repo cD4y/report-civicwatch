@@ -46,10 +46,12 @@ class Aplikasi {
     this.main = $('main');
     this.mobile = matchMedia('(max-width:640px)');
     this.#saring.contoh = localStorage.getItem('laporkita.contoh') !== 'off';
+    this.#petugas = localStorage.getItem('laporkita.petugas') === 'on';
 
     for (const i of $$('[data-ico]')) i.outerHTML = icon(i.dataset.ico);
     $('#webfont').media = 'all';
     this.#peta = new CityMap($('#map'));
+    $('.profile').classList.toggle('admin', this.#petugas);
 
     this.#pasangEvent();
     this.#tampilPeta(false);
@@ -213,6 +215,26 @@ class Aplikasi {
   }
 
   #bukaMenu(k, b) {
+    if (k === 'profile') {
+      return this.#menu(b, this.#petugas ? 'Mode petugas' : 'Mode warga', [
+        ['mine', 'Laporan Saya', 'file'],
+        ['help', 'Panduan', 'help'],
+        ['settings', 'Filter lainnya', 'filter'],
+        ['petugas', this.#petugas ? 'Keluar mode petugas' : 'Masuk mode petugas', 'shield'],
+        ['reset', 'Kembalikan data awal', 'layers'],
+      ], null, v => {
+        if (v === 'mine') this.#beranda(true);
+        else if (v === 'help') this.#panduan();
+        else if (v === 'settings') this.#dialogFilter();
+        else if (v === 'reset') this.#dialogReset();
+        else {
+          this.#petugas = !this.#petugas;
+          localStorage.setItem('laporkita.petugas', this.#petugas ? 'on' : 'off');
+          $('.profile').classList.toggle('admin', this.#petugas);
+          this.toast(this.#petugas ? 'Mode petugas aktif. Buka laporan untuk mengubah status.' : 'Anda keluar dari mode petugas.');
+        }
+      });
+    }
     if (k === 'city') {
       const daftarWilayah = [...new Set(this.#repo.semua()
         .filter(r => (!this.#punyaSaya || r.milikSaya) && (this.#saring.contoh || !r.isContoh))

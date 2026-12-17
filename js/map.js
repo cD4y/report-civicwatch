@@ -19,10 +19,46 @@ class CityMap {
    el.innerHTML='<canvas class="sketch"></canvas><div class="tiles"></div><div class="markers"></div><div class="credit"></div>'
    this.sketch=el.children[0];this.base=el.children[1];this.markers=el.children[2];this.credit=el.children[3]
    this.resize=new ResizeObserver(()=>this.render());this.resize.observe(el)
+   this.bind()
  }
  fit(){return clamp(13+Math.log2(Math.min(this.el.clientWidth/870,this.el.clientHeight/700)),this.el.clientHeight>=700?11.8:11.85,13.35)}
  go(p=HOME,z=this.fit()){
    this.center=p;this.zoom=clamp(z,4,19);this.render()
+ }
+ shift(dx,dy){
+   const [x,y]=xy(this.center,this.zoom)
+   this.center=geo([x-dx,y-dy],this.zoom);this.render()
+ }
+ bind(){
+   const e=this.el
+   let points=new Map(),first,dist=0,dragged=false,last=0
+   const span=()=>{const [a,b]=[...points.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])}
+   const offset=(ev)=>{const rect=e.getBoundingClientRect();return [ev.clientX-rect.left-rect.width/2,ev.clientY-rect.top-rect.height/2]}
+   e.addEventListener('pointerdown',ev=>{
+     if(ev.button!==0||ev.target.closest('button,a'))return
+     e.setPointerCapture(ev.pointerId)
+     points.set(ev.pointerId,[ev.clientX,ev.clientY])
+     if(points.size===1){first=[ev.clientX,ev.clientY];dragged=false}
+     if(points.size===2){dist=span();dragged=true}
+     e.classList.add('moving')
+   })
+   e.addEventListener('pointermove',ev=>{
+     const prev=points.get(ev.pointerId);if(!prev)return
+     points.set(ev.pointerId,[ev.clientX,ev.clientY])
+     if(points.size===2){const d=span();if(dist>0 && d>0)this.scale(Math.log2(d/dist));dist=d;return}
+     if(Math.hypot(ev.clientX-first[0],ev.clientY-first[1])>4)dragged=true
+     if(dragged)this.shift(ev.clientX-prev[0],ev.clientY-prev[1])
+   })
+   const stop=ev=>{
+     if(!points.has(ev.pointerId))return
+     points.delete(ev.pointerId)
+     if(points.size===0)e.classList.remove('moving')
+     if(!dragged&&ev.type==='pointerup'&&this.choose){
+       const [dx,dy]=offset(ev),[x,y]=xy(this.center,this.zoom)
+       this.choose(geo([x+dx,y+dy],this.zoom))
+     }
+   }
+   for(const name of ['pointerup','pointercancel','lostpointercapture'])e.addEventListener(name,stop)
  }
  update(rows){
    this.rows=rows

@@ -341,6 +341,18 @@ class Aplikasi {
 
   }
 
+  #dukung(id) {
+    const r = this.#repo.cari(id);
+    if (!r) return;
+    r.toggleDukungan();
+    this.#repo.simpan();
+    this.tampilkan(false);
+    if (this.#detailId === id) {
+      const b = $('#dv');
+      if (b) b.outerHTML = this.#tombolDukung(r);
+    }
+  }
+
   #gps() {
     return new Promise((resolve, reject) => {
       if (!navigator.geolocation) return reject(new Error('GPS tidak tersedia. Pilih titik di peta.'));
@@ -383,6 +395,7 @@ class Aplikasi {
       finally { b.disabled = false; }
     }
     else if (k === 'in' || k === 'out') this.#peta.scale(k === 'in' ? 1 : -1);
+    else if (k === 'vote' || k === 'dv') this.#dukung(id || this.#detailId);
     else if (id) this.#detail(id, k === 'comments');
     else if (e.target.closest('[data-cat]')) {
       const c = e.target.closest('[data-cat]').dataset.cat;

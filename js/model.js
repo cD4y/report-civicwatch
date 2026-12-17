@@ -34,3 +34,10 @@ class Laporan {
   bobotBahaya() { return 0; }
 
 }
+
+class LaporanBanjir extends Laporan {
+  get kategori() { return 'banjir'; }
+  get label() { return 'Banjir'; }
+  get instansi() { return 'BPBD Kota Bandar Lampung'; }
+  bobotBahaya() { return 8; }
+}

@@ -62,3 +62,10 @@ class LaporanFasilitasPublik extends Laporan {
   get instansi() { return 'Dinas Perumahan dan Permukiman'; }
   bobotBahaya() { return 3; }
 }
+
+class LaporanRawanKecelakaan extends Laporan {
+  get kategori() { return 'rawan'; }
+  get label() { return 'Rawan Kecelakaan'; }
+  get instansi() { return 'Dinas Perhubungan dan Satlantas'; }
+  bobotBahaya() { return 8; }
+}

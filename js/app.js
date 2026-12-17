@@ -45,6 +45,7 @@ class Aplikasi {
     this.query = $('#query');
     this.main = $('main');
     this.mobile = matchMedia('(max-width:640px)');
+    this.#saring.contoh = localStorage.getItem('laporkita.contoh') !== 'off';
 
     for (const i of $$('[data-ico]')) i.outerHTML = icon(i.dataset.ico);
     $('#webfont').media = 'all';
@@ -87,9 +88,11 @@ class Aplikasi {
       b.classList.toggle('on', (nama === 'category' ? kategori : status) !== '');
       b.title = label;
     }
+    tombolAksi('filter').classList.toggle('on', !!periode || !contoh);
 
     const namaWilayah = wilayah || (kata || this.#punyaSaya || v.some(r => !r.isContoh) ? 'Semua wilayah' : 'Bandar Lampung');
     $('.city span').textContent = namaWilayah.split(',')[0];
+    $('.sample').textContent = v.some(r => r.isContoh) ? (v.every(r => r.isContoh) ? 'Data contoh' : 'Termasuk data contoh') : '';
     $('.legend').innerHTML = KATEGORI.map(k =>
       '<button data-cat="' + k + '" aria-pressed="' + (k === kategori) + '" class="' + (kategori === k ? 'on' : kategori ? 'dim' : '') + '">' +
       '<span class="dot" style="--color:' + WARNA_KATEGORI[k][1] + '"></span>' + WARNA_KATEGORI[k][0] + '</button>').join('');
@@ -286,6 +289,23 @@ class Aplikasi {
     this.#timerToast = setTimeout(() => (el.hidden = true), 3800);
   }
 
+  #dialogFilter() {
+    const opsiWaktu = [[0, 'Semua waktu'], [1, '24 jam terakhir'], [7, '7 hari terakhir'], [30, '30 hari terakhir']]
+      .map(([v, t]) => '<option value="' + v + '" ' + (+this.#saring.periode === v ? 'selected' : '') + '>' + t + '</option>').join('');
+    this.#dialog('Filter lainnya',
+      '<form id="form"><label class="field">Waktu laporan<select name="period">' + opsiWaktu + '</select></label>' +
+      '<label class="checkrow"><input type="checkbox" name="examples" ' + (this.#saring.contoh ? 'checked' : '') + '>Tampilkan data contoh</label>' +
+      '<p class="muted">Laporan contoh memakai lokasi dan foto ilustratif. Nonaktifkan untuk melihat hanya laporan yang dikirim warga.</p></form>',
+      this.#tombolKirim('Terapkan'));
+    this.#jaga($('#form'), fd => {
+      this.#saring.periode = +fd.get('period');
+      this.#saring.contoh = fd.has('examples');
+      localStorage.setItem('laporkita.contoh', this.#saring.contoh ? 'on' : 'off');
+      this.modal.close();
+      this.tampilkan(true, true);
+    });
+  }
+
   #panduan() {
     this.#dialog('Panduan LaporKita', '<div class="help">' +
       '<h3>' + icon('map') + 'Temukan laporan</h3><p>Cari judul, lokasi, atau nomor laporan. Pilih penanda peta atau foto untuk melihat rinciannya. Jika masalahnya sama, beri dukungan atau tambahkan komentar.</p>' +
@@ -330,6 +350,7 @@ class Aplikasi {
     else if (k === 'close') this.modal.close();
     else if (k === 'switch') this.#tampilPeta(!this.main.classList.contains('showmap'));
     else if (k === 'expand') this.#perluas(!this.main.classList.contains('expanded'));
+    else if (k === 'filter') this.#dialogFilter();
     else if (k === 'reset') { this.#aturUlangSaring(); this.tampilkan(true, true); }
     else if (k === 'gps') {
       b.disabled = true;

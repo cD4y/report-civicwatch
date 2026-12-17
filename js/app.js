@@ -79,7 +79,14 @@ class Aplikasi {
     $('nav [data-act=mine]').classList.toggle('active', this.#punyaSaya);
     $('nav [data-act=all]').classList.toggle('active', !this.#punyaSaya);
     $('#count').textContent = v.length + (v.length && v.every(r => r.isContoh) ? ' contoh' : '');
+    $('.sort span').textContent = urutan;
 
+    for (const [nama, label] of [['category', kategori ? WARNA_KATEGORI[kategori][0] : 'Kategori'], ['status', STATUS[status] || 'Status']]) {
+      const b = tombolAksi(nama);
+      b.querySelector('span').textContent = label;
+      b.classList.toggle('on', (nama === 'category' ? kategori : status) !== '');
+      b.title = label;
+    }
 
 
     const posisi = this.feed.scrollTop;
@@ -179,6 +186,37 @@ class Aplikasi {
     this.drop.hidden = true;
   }
 
+  #menu(jangkar, judul, opsi, pilihan, jalankan) {
+    this.#menuAktif = jangkar;
+    jangkar.setAttribute('aria-expanded', 'true');
+    this.drop.innerHTML = (judul ? '<b>' + judul + '</b>' : '') + opsi.map(([id, label, ico], i) =>
+      '<button data-key="' + i + '" class="' + (pilihan === id ? 'chosen' : '') + '">' + (ico ? icon(ico, 17) : '') + esc(label) + (pilihan === id ? icon('check', 17) : '') + '</button>').join('');
+    this.drop.hidden = false;
+    const rect = jangkar.getBoundingClientRect(), w = this.drop.offsetWidth, h = this.drop.offsetHeight;
+    this.drop.style.left = Math.max(8, Math.min(innerWidth - w - 10, rect.left)) + 'px';
+    this.drop.style.top = Math.max(6, Math.min(innerHeight - h - 8, rect.bottom + 7)) + 'px';
+    this.drop.onclick = ev => {
+      const b = ev.target.closest('[data-key]');
+      if (!b) return;
+      this.#tutupMenu();
+      jangkar.focus({ preventScroll: true });
+      try { jalankan(opsi[+b.dataset.key][0]); } catch (e) { this.toast(e.message); }
+    };
+  }
+
+  #bukaMenu(k, b) {
+    const opsi = {
+      category: [['', 'Semua Kategori', 'grid'], ...KATEGORI.map(x => [x, WARNA_KATEGORI[x][0], x])],
+      status: [['', 'Semua Status'], ...STATUS.map((s, i) => [String(i), s])],
+      sort: ['Terbaru', 'Terlama', 'Terpopuler'].map(x => [x, x]),
+    }[k];
+    const kunci = { category: 'kategori', status: 'status', sort: 'urutan' }[k];
+    this.#menu(b, '', opsi, this.#saring[kunci], val => {
+      this.#saring[kunci] = val;
+      this.tampilkan(true, k !== 'sort');
+    });
+  }
+
   toast(teks) {
     const el = $('#toast');
     clearTimeout(this.#timerToast);
@@ -198,6 +236,7 @@ class Aplikasi {
     const id = e.target.closest('[data-id]')?.dataset.id;
     const k = b?.dataset.act;
 
+    if (['profile', 'city', 'layers', 'sort', 'category', 'status'].includes(k)) { this.#bukaMenu(k, b); return; }
     if (k === 'all') this.#beranda();
     else if (k === 'mine') this.#beranda(true);
     else if (k === 'switch') this.#tampilPeta(!this.main.classList.contains('showmap'));
@@ -225,6 +264,7 @@ class Aplikasi {
     this.mobile.addEventListener('change', () => {
       this.#perluas(false); this.#tampilPeta(false); requestAnimationFrame(() => this.#pasPeta());
     });
+    window.addEventListener('resize', () => this.#tutupMenu());
   }
 }
 

@@ -83,6 +83,8 @@ class Aplikasi {
     const posisi = this.feed.scrollTop;
     this.feed.innerHTML = v.length ? v.map(r => this.#kartu(r)).join('') : this.#kosong(semua);
     this.feed.scrollTop = gulirKeAtas ? 0 : posisi;
+    this.#peta.update(v);
+    if (pasPeta) this.#pasPeta();
   }
 
   #kosong(semua) {
@@ -124,6 +126,20 @@ class Aplikasi {
       '<button data-act="vote" class="mini ' + (r.didukung ? 'voted' : '') + '" aria-label="' + (r.didukung ? 'Batalkan dukungan' : 'Dukung laporan') + '" aria-pressed="' + r.didukung + '">' + icon('like', 16) + r.dukungan + '</button>' +
       '<button class="mini" data-act="comments" aria-label="Lihat ' + r.komentar.length + ' komentar">' + icon('chat', 16) + r.komentar.length + '</button>' +
       '</div></div></div></article>';
+  }
+
+  #pasPeta() {
+    const peta = this.#peta, v = this.#terlihat;
+    if (!peta.el.clientWidth) return;
+    if (!v.length) { peta.go(); return; }
+    if (v.length === 1) { peta.go([v[0].lat, v[0].lng], 15); return; }
+    if (v.every(r => Math.abs(r.lat - HOME[0]) < .057 && Math.abs(r.lng - HOME[1]) < .072) && !this.#saring.wilayah && !this.#punyaSaya && !this.query.value) {
+      peta.go(); return;
+    }
+    const lats = v.map(r => r.lat), lngs = v.map(r => r.lng);
+    const a = Math.min(...lats), b = Math.max(...lats), c = Math.min(...lngs), d = Math.max(...lngs);
+    const zoom = Math.log2(360 / 256 * Math.min((peta.el.clientWidth - 90) / Math.max(.005, d - c), (peta.el.clientHeight - 180) / Math.max(.005, b - a)));
+    peta.go([(a + b) / 2, (c + d) / 2], Math.min(15, zoom));
   }
 
 }

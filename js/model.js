@@ -95,6 +95,16 @@ class Laporan {
     const teks = [this.id, this.judul, this.wilayah, this.alamat, this.label].join(' ').toLowerCase();
     return teks.includes(kata.trim().toLowerCase().replace(/^#/, ''));
   }
+
+  toJSON() {
+    return {
+      kategori: this.kategori, id: this.id, judul: this.judul, deskripsi: this.deskripsi,
+      wilayah: this.wilayah, alamat: this.alamat, lat: this.lat, lng: this.lng,
+      foto: this.foto, contoh: this.contoh, milikSaya: this.milikSaya, dibuat: this.dibuat,
+      status: this.#status, riwayat: this.#riwayat, dukungan: this.#dukungan,
+      didukung: this.#didukung, komentar: this.#komentar,
+    };
+  }
 }
 
 class LaporanBanjir extends Laporan {

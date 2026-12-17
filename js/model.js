@@ -55,3 +55,10 @@ class LaporanSampah extends Laporan {
   get instansi() { return 'Dinas Lingkungan Hidup'; }
   bobotBahaya() { return 3; }
 }
+
+class LaporanFasilitasPublik extends Laporan {
+  get kategori() { return 'fasilitas'; }
+  get label() { return 'Fasilitas Publik'; }
+  get instansi() { return 'Dinas Perumahan dan Permukiman'; }
+  bobotBahaya() { return 3; }
+}

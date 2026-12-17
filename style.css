@@ -60,6 +60,7 @@ button.city{padding:0 14px;gap:9px;width:auto;font-size:.92rem;font-weight:620;l
 .legend{bottom:28px;left:50%;transform:translateX(-50%);padding:6px 10px;gap:2px;max-width:calc(100% - 28px);flex-wrap:wrap;justify-content:center;width:max-content}
 .legend button{font-size:.815rem;letter-spacing:-.1px;color:#374358;gap:7px;height:34px;padding:0 9px;border-radius:7px}
 .dot{width:10px;height:10px;background:var(--color)}.legend button:hover,.legend button.on{color:#14294b;background:#edf3fc}.legend button.dim{opacity:.5}
+.expanded .side,.mode{display:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 button.city{width:auto}

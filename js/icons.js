@@ -14,9 +14,22 @@ const IKON = {
   grid: 'M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z',
   status: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0m-14 0 3 3 5-6',
   filter: 'M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0m6 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+  banjir: 'M2 6q2.5-2.5 5 0t5 0 5 0 5 0M2 12q2.5-2.5 5 0t5 0 5 0 5 0M2 18q2.5-2.5 5 0t5 0 5 0 5 0',
+  jalan: 'M3 20h18M6 20 10.5 4q1.5-2.5 3 0L18 20M9 9h6M7.5 14h9',
+  sampah: 'M3 6h18M9 6V3h6v3m3.8 0-.9 14a1.2 1.2 0 0 1-1.3 1H7.4a1.2 1.2 0 0 1-1.3-1L5.2 6M10 10v7m4-7v7',
+  fasilitas: 'M2 21h20M5 17V10m5 7V10m4 7V10m5 7V10M2 7l10-5 10 5z',
+  rawan: 'M10.2 4.7a2 2 0 0 1 3.6 0l8 13.3a2 2 0 0 1-1.8 3H4a2 2 0 0 1-1.8-3ZM12 10v4m0 3h.01',
 };
 
 function icon(nama, ukuran = 20, tebal = 1.85) {
   return '<svg aria-hidden="true" width="' + ukuran + '" height="' + ukuran + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + tebal + '" stroke-linecap="round" stroke-linejoin="round"><path d="' + IKON[nama] + '"/></svg>';
 }
 
+// [nama, warna penanda, warna teks]
+const WARNA_KATEGORI = {
+  banjir: ['Banjir', '#2378ef', '#1564cf'],
+  jalan: ['Jalan Rusak', '#fb8a25', '#c45b05'],
+  sampah: ['Sampah', '#17ae79', '#09835b'],
+  fasilitas: ['Fasilitas Publik', '#8a5aeb', '#7940d6'],
+  rawan: ['Rawan Kecelakaan', '#ed4c50', '#d5353c'],
+};

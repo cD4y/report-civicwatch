@@ -12,6 +12,8 @@ const STATUS = ['Dilaporkan', 'Diproses', 'Selesai'];
 
 
 class Laporan {
+  #status;
+  #riwayat;
 
   constructor(data) {
     if (new.target === Laporan) {
@@ -25,6 +27,8 @@ class Laporan {
     this.lat = data.lat;
     this.lng = data.lng;
     this.dibuat = data.dibuat ?? Date.now();
+    this.#status = data.status ?? 0;
+    this.#riwayat = data.riwayat ?? [{ status: 0, waktu: this.dibuat }];
   }
 
   // ---- wajib di-override subkelas ----
@@ -33,6 +37,18 @@ class Laporan {
   get instansi() { throw new Error('instansi belum didefinisikan'); }
   bobotBahaya() { return 0; }
 
+  // ---- getter untuk field privat ----
+  get status() { return this.#status; }
+  get namaStatus() { return STATUS[this.#status]; }
+  get riwayat() { return this.#riwayat.map(r => ({ ...r })); }
+
+  ubahStatus(baru) {
+    if (!Number.isInteger(baru) || STATUS[baru] === undefined) throw new Error('Status tidak dikenal.');
+    if (baru === this.#status) return false;
+    this.#status = baru;
+    this.#riwayat.push({ status: baru, waktu: Date.now() });
+    return true;
+  }
 }
 
 class LaporanBanjir extends Laporan {

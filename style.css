@@ -48,6 +48,10 @@ kbd{font:500 13px Inter,"Segoe UI",sans-serif;border:1px solid #e2e7ef;backgroun
 .map,.sketch,.tiles,.markers{position:absolute;inset:0;overflow:hidden;width:100%;height:100%}
 .map{cursor:grab;touch-action:none;user-select:none;background:#e9eeed}.map.moving{cursor:grabbing}.map:focus-visible{outline-offset:-3px}
 .map img{position:absolute;pointer-events:none;max-width:none}.tiles{filter:saturate(.76) brightness(1.03) contrast(.94)}.map.mono .tiles,.map.mono .sketch{filter:grayscale(1) contrast(.87) brightness(1.07)}
+.markers,.sketch,.tiles{pointer-events:none}.marker,.selected{position:absolute;transform:translate(-50%,-94%);width:40px;height:48px;filter:drop-shadow(0 3px 3px #132a4842);color:#fff;pointer-events:auto;z-index:2;transition:transform .14s}
+.marker>svg,.selected>svg{position:absolute;pointer-events:none}.drop{inset:0;width:100%;height:100%}.marker>svg+svg,.selected>svg+svg{top:40%;left:50%;transform:translate(-50%,-50%)}
+.marker:hover,.marker:focus,.marker.hot{z-index:5;transform:translate(-50%,-96%) scale(1.2);color:white;filter:drop-shadow(0 3px 6px #102e6661)}
+.selected{pointer-events:none}.you{position:absolute;width:19px;height:19px;background:var(--blue);border:3px solid white;box-shadow:0 0 0 15px #2066ef2a,0 0 6px #20304d55;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 .wrapimg{position:relative;align-self:center;flex:none}.wrapimg>span{position:absolute;left:4px;bottom:4px;padding:2px 6px;background:#152441c9;color:white;border-radius:5px;font-size:.75rem}
@@ -55,3 +59,4 @@ kbd{font:500 13px Inter,"Segoe UI",sans-serif;border:1px solid #e2e7ef;backgroun
 .filters button{font-size:.88rem}.filters button svg:nth-child(3){min-width:15px}
 .filters button.on{padding-inline:8px;gap:5px}.filters button.on span{font-size:.82rem}.filters button.on:first-child svg:first-child{display:none}
 .info{flex-wrap:wrap}.report .photo{min-height:92px}
+.marker>svg+svg{width:53%;height:45%}

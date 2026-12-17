@@ -1,0 +1,10 @@
+*{box-sizing:border-box}
+:root{--blue:#2463ef;--ink:#172339;--muted:#69778e;--line:#e3e8f0;--light:#f5f8ff;--shadow:0 2px 7px #1c395022,0 6px 20px #1c395009;--nav:76px;--pad:24px;font:16px Inter,"Segoe UI",Arial,sans-serif;color:var(--ink);font-synthesis:style}
+body,h1,h2,h3,p{margin:0}body{overflow:hidden;background:white}button,a,input,select,textarea{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+button{border:0;background:transparent;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;font-weight:550;font-size:.9rem;transition:color .15s,background-color .15s,box-shadow .15s,transform .15s}
+button:disabled{cursor:wait;opacity:.65}button:hover{color:var(--blue)}button:active{transform:scale(.98)}
+a{color:var(--blue);text-decoration:none}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid #91b6ff;outline-offset:2px}
+svg,img{display:block;flex-shrink:0}svg{vertical-align:middle}[hidden]{display:none!important}
+.top,.brand,nav,.right,.row,.filters,.search,.maptop,.maptools,.legend,.info,.meta,.actions,.line,.between,.details-head,.dialog-footer,.fieldrow,.gpsline,.pages{display:flex;align-items:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+

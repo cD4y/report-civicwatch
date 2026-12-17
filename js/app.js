@@ -316,6 +316,31 @@ class Aplikasi {
       '</div>', '<button class="primary" data-act="close">Mengerti</button>');
   }
 
+  #tombolDukung(r) {
+    return '<button class="secondary ' + (r.didukung ? 'voted' : '') + '" data-act="dv" id="dv" aria-pressed="' + r.didukung + '">' + icon('like', 18) + (r.didukung ? 'Didukung' : 'Dukung') + ' (' + r.dukungan + ')</button>';
+  }
+
+  #detail(id, fokusKomentar = false) {
+    const r = this.#repo.cari(id);
+    if (!r) return;
+    const prioritas = r.prioritas();
+    this.#dialog('Detail laporan',
+      (r.isContoh ? '<div class="notice">Data contoh dengan foto ilustrasi. Kejadian ini fiktif.</div>' : '') +
+      '<div class="between">' + this.#labelKategori(r.kategori) + this.#lencanaStatus(r.status) + '</div>' +
+      '<h2>' + esc(r.judul) + '</h2><p class="muted">' + r.id + ' · ' + tanggal(r.dibuat) + '</p>' +
+      (r.isContoh || r.foto ? this.#gambar(r) : '') +
+      '<p style="white-space:pre-line;margin-top:12px">' + esc(r.deskripsi) + '</p>' +
+      '<h3>Lokasi kejadian</h3><p>' + esc(r.alamat) + ' · ' + esc(r.wilayah) + '</p><p class="muted">' + r.lat.toFixed(6) + ', ' + r.lng.toFixed(6) + '</p>' +
+      '<h3>Tindak lanjut</h3><p>Diteruskan ke <b>' + r.instansi + '</b> · Prioritas <b>' + prioritas + '</b></p>' +
+      '<div class="actions">' + this.#tombolDukung(r) + '<button class="secondary" data-act="see">' + icon('map', 18) + 'Lihat di peta</button></div>' +
+      '<h3>Riwayat status</h3><div class="timeline">' + r.riwayat.map(h => '<div class="event">' + STATUS[h.status] + '<span class="muted">' + tanggal(h.waktu) + '</span></div>').join('') + '</div>' +
+      '<h3>Komentar (' + r.komentar.length + ')</h3><div class="comments">' +
+      r.komentar.map(c => '<div><strong>' + esc(c.oleh) + '</strong><time>' + waktuLalu(c.waktu) + '</time><p>' + esc(c.pesan) + '</p></div>').join('') + '</div>' +
+      '<form id="comment" class="line"><input class="input" name="msg" placeholder="Tulis komentar..." aria-label="Tulis komentar" maxlength="500" required><button type="submit" class="primary">Kirim</button></form>');
+    this.#detailId = id;
+
+  }
+
   #gps() {
     return new Promise((resolve, reject) => {
       if (!navigator.geolocation) return reject(new Error('GPS tidak tersedia. Pilih titik di peta.'));
@@ -358,6 +383,7 @@ class Aplikasi {
       finally { b.disabled = false; }
     }
     else if (k === 'in' || k === 'out') this.#peta.scale(k === 'in' ? 1 : -1);
+    else if (id) this.#detail(id, k === 'comments');
     else if (e.target.closest('[data-cat]')) {
       const c = e.target.closest('[data-cat]').dataset.cat;
       this.#saring.kategori = this.#saring.kategori === c ? '' : c;

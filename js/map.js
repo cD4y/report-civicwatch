@@ -29,6 +29,11 @@ class CityMap {
    const [x,y]=xy(this.center,this.zoom)
    this.center=geo([x-dx,y-dy],this.zoom);this.render()
  }
+ scale(by,dx=0,dy=0){
+   const z=clamp(this.zoom+by,4,19),[x,y]=xy(this.center,this.zoom)
+   const f=2**(this.zoom-z)
+   this.go(geo([x+dx*(1-f),y+dy*(1-f)],this.zoom),z)
+ }
  bind(){
    const e=this.el
    let points=new Map(),first,dist=0,dragged=false,last=0
@@ -59,6 +64,12 @@ class CityMap {
      }
    }
    for(const name of ['pointerup','pointercancel','lostpointercapture'])e.addEventListener(name,stop)
+   e.addEventListener('wheel',ev=>{
+     ev.preventDefault()
+     if(Date.now()-last<65)return
+     last=Date.now();this.scale(ev.deltaY>0?-.5:.5,...offset(ev))
+   },{passive:false})
+   e.addEventListener('dblclick',ev=>{if(!this.choose&&!ev.target.closest('button,a'))this.scale(1,...offset(ev))})
  }
  update(rows){
    this.rows=rows

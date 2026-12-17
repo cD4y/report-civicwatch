@@ -63,6 +63,19 @@ button.city{padding:0 14px;gap:9px;width:auto;font-size:.92rem;font-weight:620;l
 .expanded .side,.mode{display:none}
 #dropdown{position:fixed;z-index:40;border-radius:13px;border:1px solid var(--line);background:white;padding:6px;box-shadow:0 8px 30px #14284623;min-width:175px;overflow:auto;max-height:min(410px,65vh)}
 #dropdown button{display:flex;justify-content:start;width:100%;height:40px;gap:10px;padding:0 10px;border-radius:8px;font-size:.89rem;font-weight:500}#dropdown button:hover,#dropdown button.chosen{background:#f1f6ff;color:var(--blue)}#dropdown button.chosen svg:last-child{margin-left:auto}#dropdown b{display:block;font-size:.86rem;padding:8px 10px;color:var(--muted)}#dropdown hr{border:0;border-top:1px solid var(--line)}
+dialog{color:inherit;border:0;outline:none;max-width:calc(100vw - 28px);max-height:92dvh;width:520px;border-radius:20px;box-shadow:0 22px 100px #07173533;padding:0;overflow:hidden}
+dialog[open]{display:flex;flex-direction:column;animation:show .17s ease}dialog::backdrop{background:#0d1d3969;backdrop-filter:blur(3px)}
+@keyframes show{from{opacity:0;transform:translateY(9px)}}
+.details-head{padding:18px 24px;border-bottom:1px solid var(--line);gap:10px}
+.details-head h2{font-size:1.19rem;letter-spacing:-.45px}.x{width:32px;height:32px;border-radius:50%;background:#f3f6fa;flex:none}
+.dbody{padding:21px 24px 24px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;line-height:1.55}
+.dbody h2{font-size:1.37rem;line-height:1.3;letter-spacing:-.6px;margin:10px 0;overflow-wrap:anywhere}
+.dbody h3{font-size:1rem;letter-spacing:-.18px;margin:20px 0 8px}.dbody p{font-size:.94rem;color:#45546b;overflow-wrap:anywhere}.dbody p+p{margin-top:10px}
+.dbody .muted,.muted{font-size:.835rem;color:var(--muted);display:block;line-height:1.5}
+.dbody .photo{width:100%;height:215px;object-fit:contain;aspect-ratio:auto;background-color:#f2f5fa;margin:16px 0}.dbody .photo.sprite{width:210px;height:210px;margin:16px auto}
+.notice{padding:11px 13px;border-radius:10px;margin-bottom:15px;background:#eff5ff;color:#345582;font-size:.87rem;line-height:1.5}
+.dialog-footer{border-top:1px solid var(--line);padding:15px 24px;justify-content:flex-end;gap:10px}
+dialog.large{width:610px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 button.city{width:auto}

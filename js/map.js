@@ -70,6 +70,13 @@ class CityMap {
      last=Date.now();this.scale(ev.deltaY>0?-.5:.5,...offset(ev))
    },{passive:false})
    e.addEventListener('dblclick',ev=>{if(!this.choose&&!ev.target.closest('button,a'))this.scale(1,...offset(ev))})
+   e.addEventListener('keydown',ev=>{
+     const step={ArrowLeft:[80,0],ArrowRight:[-80,0],ArrowUp:[0,80],ArrowDown:[0,-80]}[ev.key]
+     if(step){ev.preventDefault();this.shift(...step)}
+     if(ev.key==='+'||ev.key==='=')this.scale(1)
+     if(ev.key==='-')this.scale(-1)
+     if(ev.key==='Enter'&&ev.target===e&&this.choose)this.choose(this.center)
+   })
  }
  update(rows){
    this.rows=rows

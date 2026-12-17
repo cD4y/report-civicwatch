@@ -52,8 +52,12 @@ kbd{font:500 13px Inter,"Segoe UI",sans-serif;border:1px solid #e2e7ef;backgroun
 .marker>svg,.selected>svg{position:absolute;pointer-events:none}.drop{inset:0;width:100%;height:100%}.marker>svg+svg,.selected>svg+svg{top:40%;left:50%;transform:translate(-50%,-50%)}
 .marker:hover,.marker:focus,.marker.hot{z-index:5;transform:translate(-50%,-96%) scale(1.2);color:white;filter:drop-shadow(0 3px 6px #102e6661)}
 .selected{pointer-events:none}.you{position:absolute;width:19px;height:19px;background:var(--blue);border:3px solid white;box-shadow:0 0 0 15px #2066ef2a,0 0 6px #20304d55;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+.maptop,.mapzoom,.legend{position:absolute;z-index:6}.maptop{left:24px;right:24px;top:22px;justify-content:space-between;pointer-events:none}.maptools{gap:10px}.mapzoom{right:24px;bottom:94px;display:grid;gap:12px}
+.float{background:white;box-shadow:var(--shadow);border:1px solid #1f425c11;border-radius:11px;pointer-events:auto}
+button.city{padding:0 14px;gap:9px;width:auto;font-size:.92rem;font-weight:620;letter-spacing:-.22px;max-width:calc(100% - 108px)}button.city span{overflow:hidden;text-overflow:ellipsis}.city svg:first-child{color:var(--blue)}.city svg:last-child{width:16px;margin-left:4px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
+button.city{width:auto}
 .wrapimg{position:relative;align-self:center;flex:none}.wrapimg>span{position:absolute;left:4px;bottom:4px;padding:2px 6px;background:#152441c9;color:white;border-radius:5px;font-size:.75rem}
 #count{font-size:.78rem;white-space:nowrap}
 .filters button{font-size:.88rem}.filters button svg:nth-child(3){min-width:15px}

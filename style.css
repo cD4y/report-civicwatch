@@ -76,6 +76,7 @@ dialog[open]{display:flex;flex-direction:column;animation:show .17s ease}dialog:
 .notice{padding:11px 13px;border-radius:10px;margin-bottom:15px;background:#eff5ff;color:#345582;font-size:.87rem;line-height:1.5}
 .dialog-footer{border-top:1px solid var(--line);padding:15px 24px;justify-content:flex-end;gap:10px}
 dialog.large{width:610px}
+#toast{position:fixed;left:50%;bottom:35px;transform:translateX(-50%);padding:13px 18px;background:#14233c;color:white;border-radius:12px;font-size:.9rem;z-index:70;width:max-content;max-width:92vw;box-shadow:var(--shadow)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 button.city{width:auto}

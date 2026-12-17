@@ -90,6 +90,11 @@ class Laporan {
     this.#komentar.push(k);
     return k;
   }
+
+  cocok(kata) {
+    const teks = [this.id, this.judul, this.wilayah, this.alamat, this.label].join(' ').toLowerCase();
+    return teks.includes(kata.trim().toLowerCase().replace(/^#/, ''));
+  }
 }
 
 class LaporanBanjir extends Laporan {

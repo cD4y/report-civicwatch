@@ -306,6 +306,18 @@ class Aplikasi {
     });
   }
 
+  #dialogReset() {
+    this.#dialog('Kembalikan data awal',
+      '<p>Semua laporan, dukungan, dan komentar yang tersimpan di browser ini akan dihapus, lalu data contoh dimuat ulang.</p>',
+      '<button class="secondary" data-act="close">Batal</button><button class="primary" id="yakinReset">Hapus dan muat ulang</button>');
+    $('#yakinReset').onclick = () => {
+      this.#repo.reset();
+      this.modal.close();
+      this.#beranda();
+      this.toast('Data contoh dimuat ulang.');
+    };
+  }
+
   #panduan() {
     this.#dialog('Panduan LaporKita', '<div class="help">' +
       '<h3>' + icon('map') + 'Temukan laporan</h3><p>Cari judul, lokasi, atau nomor laporan. Pilih penanda peta atau foto untuk melihat rinciannya. Jika masalahnya sama, beri dukungan atau tambahkan komentar.</p>' +

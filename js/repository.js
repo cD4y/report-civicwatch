@@ -34,4 +34,12 @@ class LaporanRepository {
     }
   }
 
+  semua() {
+    return [...this.#daftar];
+  }
+
+  cari(id) {
+    return this.#daftar.find(l => l.id === id);
+  }
+
 }

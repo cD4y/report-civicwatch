@@ -10,12 +10,20 @@
 
 const STATUS = ['Dilaporkan', 'Diproses', 'Selesai'];
 
+class Komentar {
+  constructor({ pesan, waktu = Date.now(), oleh = 'Warga' }) {
+    this.pesan = pesan;
+    this.waktu = waktu;
+    this.oleh = oleh;
+  }
+}
 
 class Laporan {
   #status;
   #riwayat;
   #dukungan;
   #didukung;
+  #komentar;
 
   constructor(data) {
     if (new.target === Laporan) {
@@ -33,6 +41,7 @@ class Laporan {
     this.#riwayat = data.riwayat ?? [{ status: 0, waktu: this.dibuat }];
     this.#dukungan = data.dukungan ?? 0;
     this.#didukung = !!data.didukung;
+    this.#komentar = (data.komentar ?? []).map(k => new Komentar(k));
   }
 
   // ---- wajib di-override subkelas ----
@@ -47,6 +56,7 @@ class Laporan {
   get dukungan() { return this.#dukungan + (this.#didukung ? 1 : 0); }
   get didukung() { return this.#didukung; }
   get riwayat() { return this.#riwayat.map(r => ({ ...r })); }
+  get komentar() { return [...this.#komentar]; }
 
   ubahStatus(baru) {
     if (!Number.isInteger(baru) || STATUS[baru] === undefined) throw new Error('Status tidak dikenal.');
@@ -59,6 +69,14 @@ class Laporan {
   toggleDukungan() {
     this.#didukung = !this.#didukung;
     return this.#didukung;
+  }
+
+  tambahKomentar(pesan) {
+    pesan = String(pesan || '').trim();
+    if (pesan.length < 1 || pesan.length > 500) throw new Error('Komentar 1 sampai 500 karakter.');
+    const k = new Komentar({ pesan, oleh: 'Anda' });
+    this.#komentar.push(k);
+    return k;
   }
 }
 

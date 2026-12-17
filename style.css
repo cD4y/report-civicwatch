@@ -6,5 +6,7 @@ button:disabled{cursor:wait;opacity:.65}button:hover{color:var(--blue)}button:ac
 a{color:var(--blue);text-decoration:none}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid #91b6ff;outline-offset:2px}
 svg,img{display:block;flex-shrink:0}svg{vertical-align:middle}[hidden]{display:none!important}
 .top,.brand,nav,.right,.row,.filters,.search,.maptop,.maptools,.legend,.info,.meta,.actions,.line,.between,.details-head,.dialog-footer,.fieldrow,.gpsline,.pages{display:flex;align-items:center}
+.top{height:var(--nav);padding:0 2.35vw;position:relative;z-index:12;border-bottom:1px solid var(--line);background:white;box-shadow:0 1px 5px #18365a06}
+.brand{font-size:1.5rem;font-weight:800;letter-spacing:-1.05px;gap:8px;color:#132341}.brand img{width:37px;height:40px}.brand b{font-weight:inherit;color:var(--blue)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 

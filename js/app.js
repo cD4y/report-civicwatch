@@ -368,6 +368,11 @@ class Aplikasi {
       '<h3>Tindak lanjut</h3><p>Diteruskan ke <b>' + r.instansi + '</b> · Prioritas <b>' + prioritas + '</b></p>' +
       '<div class="actions">' + this.#tombolDukung(r) + '<button class="secondary" data-act="see">' + icon('map', 18) + 'Lihat di peta</button></div>' +
       '<h3>Riwayat status</h3><div class="timeline">' + r.riwayat.map(h => '<div class="event">' + STATUS[h.status] + '<span class="muted">' + tanggal(h.waktu) + '</span></div>').join('') + '</div>' +
+      (this.#petugas
+        ? '<form id="update" class="adminbox"><label class="field">Ubah status<div class="line"><select name="status">' +
+          STATUS.map((s, i) => '<option value="' + i + '" ' + (r.status === i ? 'selected' : '') + '>' + s + '</option>').join('') +
+          '</select><button type="submit" class="primary">Simpan</button></div></label></form>'
+        : '') +
       '<h3>Komentar (' + r.komentar.length + ')</h3><div class="comments">' +
       r.komentar.map(c => '<div><strong>' + esc(c.oleh) + '</strong><time>' + waktuLalu(c.waktu) + '</time><p>' + esc(c.pesan) + '</p></div>').join('') + '</div>' +
       '<form id="comment" class="line"><input class="input" name="msg" placeholder="Tulis komentar..." aria-label="Tulis komentar" maxlength="500" required><button type="submit" class="primary">Kirim</button></form>');
@@ -383,6 +388,15 @@ class Aplikasi {
       this.tampilkan(false);
       this.#detail(id, true);
     });
+    if (this.#petugas) {
+      this.#jaga($('#update'), fd => {
+        const berubah = r.ubahStatus(+fd.get('status'));
+        this.#repo.simpan();
+        this.tampilkan(false);
+        this.#detail(id);
+        this.toast(berubah ? 'Status disimpan.' : 'Status tidak berubah.');
+      });
+    }
   }
 
   #dukung(id) {

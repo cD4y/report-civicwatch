@@ -25,6 +25,10 @@ const IKON = {
   sampah: 'M3 6h18M9 6V3h6v3m3.8 0-.9 14a1.2 1.2 0 0 1-1.3 1H7.4a1.2 1.2 0 0 1-1.3-1L5.2 6M10 10v7m4-7v7',
   fasilitas: 'M2 21h20M5 17V10m5 7V10m4 7V10m5 7V10M2 7l10-5 10 5z',
   rawan: 'M10.2 4.7a2 2 0 0 1 3.6 0l8 13.3a2 2 0 0 1-1.8 3H4a2 2 0 0 1-1.8-3ZM12 10v4m0 3h.01',
+  upload: 'M12 16V3M7 8l5-5 5 5M3 14v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5',
+  list: 'M9 5h12M9 12h12M9 19h12M3 5h.5M3 12h.5M3 19h.5',
+  shield: 'M12 2 3 6v6q0 6 9 10 9-4 9-10V6zM8 12l3 3 5-6',
+  building: 'M4 21V5l8-3 8 3v16M4 21h16M9 9h.01M15 9h.01M9 13h.01M15 13h.01M10 21v-4h4v4',
 };
 
 function icon(nama, ukuran = 20, tebal = 1.85) {

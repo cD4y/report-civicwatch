@@ -88,6 +88,9 @@ class Aplikasi {
       b.title = label;
     }
 
+    $('.legend').innerHTML = KATEGORI.map(k =>
+      '<button data-cat="' + k + '" aria-pressed="' + (k === kategori) + '" class="' + (kategori === k ? 'on' : kategori ? 'dim' : '') + '">' +
+      '<span class="dot" style="--color:' + WARNA_KATEGORI[k][1] + '"></span>' + WARNA_KATEGORI[k][0] + '</button>').join('');
 
     const posisi = this.feed.scrollTop;
     this.feed.innerHTML = v.length ? v.map(r => this.#kartu(r)).join('') : this.#kosong(semua);
@@ -242,6 +245,11 @@ class Aplikasi {
     else if (k === 'switch') this.#tampilPeta(!this.main.classList.contains('showmap'));
     else if (k === 'expand') this.#perluas(!this.main.classList.contains('expanded'));
     else if (k === 'reset') { this.#aturUlangSaring(); this.tampilkan(true, true); }
+    else if (e.target.closest('[data-cat]')) {
+      const c = e.target.closest('[data-cat]').dataset.cat;
+      this.#saring.kategori = this.#saring.kategori === c ? '' : c;
+      this.tampilkan(true, true);
+    }
   }
 
   #pasangEvent() {

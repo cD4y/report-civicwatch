@@ -430,12 +430,43 @@ class Aplikasi {
       <label class="field">Deskripsi<textarea name="deskripsi" required minlength="10" maxlength="1500" rows="3" placeholder="Ceritakan kondisi, waktu kejadian, dan dampaknya."></textarea></label>
       <div class="fieldrow"><label class="field">Kecamatan dan kota<input name="wilayah" required minlength="3" maxlength="85" placeholder="Kedaton, Bandar Lampung"></label>
       <label class="field">Alamat atau patokan<input name="alamat" required minlength="5" maxlength="180" placeholder="Jl. Teuku Umar, dekat halte"></label></div>
+      <div class="gpsline"><b>Titik kejadian</b><button type="button" id="loc">${icon('locate', 17)}Gunakan lokasi saya</button></div>
+      <div class="picker"><div id="pick" class="map" tabindex="0" aria-label="Pilih titik kejadian, tekan Enter untuk menandai bagian tengah peta"></div>
+      <div class="paired float"><button type="button" aria-label="Perbesar peta" data-act="pin">${icon('plus')}</button><button type="button" aria-label="Perkecil peta" data-act="pout">${icon('minus')}</button></div></div>
+      <span class="muted" id="guidance">Klik lokasi kejadian di peta atau isi koordinat di bawah.</span>
       <div class="fieldrow coords"><label class="field">Lintang<input type="number" name="lat" min="-85" max="85" required step="any" placeholder="-5.410800"></label>
       <label class="field">Bujur<input name="lng" type="number" required min="-180" max="180" step="any" placeholder="105.263700"></label></div>
       <p class="muted" style="margin-top:12px">Hindari mencantumkan data pribadi pada laporan, foto, dan komentar.</p><div class="error" role="alert"></div></form>`,
       this.#tombolKirim('Kirim Laporan'), true);
 
     const form = $('#form'), lat = form.elements.lat, lng = form.elements.lng, loc = $('#loc');
+    const pm = this.#pemilih = new CityMap($('#pick'), p => {
+      if (!pm.loaded) { $('#guidance').textContent = 'Peta jalan belum tersedia. Gunakan GPS atau isi koordinat.'; return; }
+      pilih(p);
+    });
+    const pilih = pos => {
+      if (this.#pemilih !== pm) return;
+      lat.value = pos[0].toFixed(6);
+      lng.value = pos[1].toFixed(6);
+      pm.selected = pos;
+      pm.position();
+      $('#guidance').textContent = 'Titik dipilih. Periksa kembali koordinat sebelum mengirim.';
+    };
+    pm.go(this.#peta.center, Math.max(12, this.#peta.zoom));
+
+    loc.onclick = async () => {
+      loc.disabled = true;
+      try { const p = await this.#gps(); if (this.#pemilih === pm) { pm.go(p, 16); pilih(p); } }
+      catch (err) { if (this.#pemilih === pm) $('#guidance').textContent = err.message; }
+      finally { loc.disabled = false; }
+    };
+    lat.onchange = lng.onchange = () => {
+      if (lat.validity.valid && lng.validity.valid && lat.value && lng.value) {
+        const p = [lat.valueAsNumber, lng.valueAsNumber];
+        pm.go(p, Math.max(pm.zoom, 14));
+        pilih(p);
+      }
+    };
 
     this.#jaga(form, fd => {
       const data = Object.fromEntries(fd);
@@ -496,6 +527,7 @@ class Aplikasi {
       finally { b.disabled = false; }
     }
     else if (k === 'in' || k === 'out') this.#peta.scale(k === 'in' ? 1 : -1);
+    else if (k === 'pin' || k === 'pout') this.#pemilih?.scale(k === 'pin' ? 1 : -1);
     else if (k === 'see') {
       const r = this.#repo.cari(this.#detailId);
       this.modal.close();

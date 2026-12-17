@@ -339,6 +339,16 @@ class Aplikasi {
       '<form id="comment" class="line"><input class="input" name="msg" placeholder="Tulis komentar..." aria-label="Tulis komentar" maxlength="500" required><button type="submit" class="primary">Kirim</button></form>');
     this.#detailId = id;
 
+    if (fokusKomentar) {
+      $('#comment input').focus();
+      $('.dbody').scrollTop = $('.dbody').scrollHeight;
+    }
+    this.#jaga($('#comment'), fd => {
+      r.tambahKomentar(fd.get('msg'));
+      this.#repo.simpan();
+      this.tampilkan(false);
+      this.#detail(id, true);
+    });
   }
 
   #dukung(id) {

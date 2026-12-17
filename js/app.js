@@ -245,6 +245,16 @@ class Aplikasi {
     this.#timerToast = setTimeout(() => (el.hidden = true), 3800);
   }
 
+  #gps() {
+    return new Promise((resolve, reject) => {
+      if (!navigator.geolocation) return reject(new Error('GPS tidak tersedia. Pilih titik di peta.'));
+      navigator.geolocation.getCurrentPosition(
+        p => resolve([p.coords.latitude, p.coords.longitude]),
+        () => reject(new Error('Lokasi tidak tersedia. Periksa izin GPS atau pilih titik di peta.')),
+        { timeout: 12000, enableHighAccuracy: true });
+    });
+  }
+
 
   // ================= event =================
   async #klik(e) {
@@ -261,6 +271,12 @@ class Aplikasi {
     else if (k === 'switch') this.#tampilPeta(!this.main.classList.contains('showmap'));
     else if (k === 'expand') this.#perluas(!this.main.classList.contains('expanded'));
     else if (k === 'reset') { this.#aturUlangSaring(); this.tampilkan(true, true); }
+    else if (k === 'gps') {
+      b.disabled = true;
+      try { const p = await this.#gps(); this.#peta.you = p; this.#peta.go(p, 15); $('.city span').textContent = 'Lokasi saya'; }
+      finally { b.disabled = false; }
+    }
+    else if (k === 'in' || k === 'out') this.#peta.scale(k === 'in' ? 1 : -1);
     else if (e.target.closest('[data-cat]')) {
       const c = e.target.closest('[data-cat]').dataset.cat;
       this.#saring.kategori = this.#saring.kategori === c ? '' : c;

@@ -207,6 +207,10 @@ class Aplikasi {
 
   #pasangEvent() {
     document.addEventListener('click', ev => this.#klik(ev).catch(err => this.toast(err.message)));
+    this.query.addEventListener('input', () => {
+      clearTimeout(this.#timerCari);
+      this.#timerCari = setTimeout(() => this.tampilkan(true, true), 180);
+    });
     this.mobile.addEventListener('change', () => {
       this.#perluas(false); this.#tampilPeta(false); requestAnimationFrame(() => this.#pasPeta());
     });

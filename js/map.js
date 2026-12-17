@@ -24,6 +24,11 @@ class CityMap {
  go(p=HOME,z=this.fit()){
    this.center=p;this.zoom=clamp(z,4,19);this.render()
  }
+ update(rows){
+   this.rows=rows
+   this.markers.innerHTML=rows.map(r=>'<button type="button" data-id="'+r.id+'" class="marker" title="'+esc(r.judul)+'" aria-label="'+esc(r.judul)+'">'+marker(r.kategori)+'</button>').join('')
+   this.position()
+ }
  position(){
    const [cx,cy]=xy(this.center,this.zoom)
    const project=(pos,el)=>{

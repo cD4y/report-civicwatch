@@ -257,6 +257,13 @@ class Aplikasi {
 
 
   // ================= event =================
+  #sorot(el, on) {
+    const id = el.dataset.id;
+    const penanda = el.classList.contains('marker');
+    const lain = penanda ? $('.report[data-id="' + id + '"]') : $('.marker[data-id="' + id + '"]');
+    if (lain) lain.classList.toggle(penanda ? 'highlight' : 'hot', on);
+  }
+
   async #klik(e) {
     if (this.drop.contains(e.target)) return;
     const b = e.target.closest('[data-act]'), sama = b && b === this.#menuAktif;
@@ -285,6 +292,12 @@ class Aplikasi {
   }
 
   #pasangEvent() {
+    for (const nama of ['mouseover', 'mouseout']) {
+      this.main.addEventListener(nama, e => {
+        const el = e.target.closest('[data-id]');
+        if (el && !el.contains(e.relatedTarget)) this.#sorot(el, nama === 'mouseover');
+      });
+    }
     document.addEventListener('click', ev => this.#klik(ev).catch(err => this.toast(err.message)));
     document.addEventListener('keydown', e => {
       if (this.modal.open) return;

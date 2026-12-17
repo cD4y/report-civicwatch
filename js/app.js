@@ -422,6 +422,25 @@ class Aplikasi {
     });
   }
 
+  // Foto diperkecil agar muat di penyimpanan browser.
+  async #kompres(file) {
+    if (!file) return null;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 10 * 1024 * 1024) {
+      throw new Error('Pilih JPG, PNG, atau WebP hingga 10 MB.');
+    }
+    const bmp = await createImageBitmap(file).catch(() => { throw new Error('Foto tidak bisa dibaca. Pilih gambar lain.'); });
+    const canvas = document.createElement('canvas');
+    const s = Math.min(1, 900 / Math.max(bmp.width, bmp.height));
+    canvas.width = Math.max(1, Math.round(bmp.width * s));
+    canvas.height = Math.max(1, Math.round(bmp.height * s));
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = 'white';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    bmp.close();
+    return canvas.toDataURL('image/jpeg', .72);
+  }
+
   #formulir() {
     const opsiKategori = KATEGORI.map(k => '<option value="' + k + '" ' + (this.#saring.kategori === k ? 'selected' : '') + '>' + WARNA_KATEGORI[k][0] + '</option>').join('');
     this.#dialog('Buat laporan', `<form id="form" novalidate>
@@ -436,6 +455,8 @@ class Aplikasi {
       <span class="muted" id="guidance">Klik lokasi kejadian di peta atau isi koordinat di bawah.</span>
       <div class="fieldrow coords"><label class="field">Lintang<input type="number" name="lat" min="-85" max="85" required step="any" placeholder="-5.410800"></label>
       <label class="field">Bujur<input name="lng" type="number" required min="-180" max="180" step="any" placeholder="105.263700"></label></div>
+      <label class="dropzone">${icon('upload')}<input type="file" accept="image/jpeg,image/png,image/webp" id="upload"><img id="thumb" hidden alt="Pratinjau foto"><span id="uploadlabel">Tambahkan foto (opsional)<span class="muted">JPG, PNG, atau WebP hingga 10 MB</span></span></label>
+      <button type="button" class="link" hidden id="rmphoto">Hapus foto</button>
       <p class="muted" style="margin-top:12px">Hindari mencantumkan data pribadi pada laporan, foto, dan komentar.</p><div class="error" role="alert"></div></form>`,
       this.#tombolKirim('Kirim Laporan'), true);
 
@@ -468,11 +489,37 @@ class Aplikasi {
       }
     };
 
+    const upload = $('#upload'), thumb = $('#thumb'), hapus = $('#rmphoto'), kirim = $('[form=form]');
+    let foto = null, antre = 0;
+    const kosongkan = () => {
+      ++antre; upload.value = ''; foto = null; hapus.hidden = thumb.hidden = true;
+      $('#uploadlabel').innerHTML = 'Tambahkan foto (opsional)<span class="muted">JPG, PNG, atau WebP hingga 10 MB</span>';
+      kirim.disabled = false;
+    };
+    hapus.onclick = kosongkan;
+    upload.onchange = async () => {
+      const i = ++antre;
+      kirim.disabled = true;
+      $('.error').textContent = '';
+      try {
+        const src = await this.#kompres(upload.files[0]);
+        if (i !== antre || this.#pemilih !== pm) return;
+        if (!src) { kosongkan(); return; }
+        foto = src; thumb.src = src; thumb.hidden = hapus.hidden = false;
+        $('#uploadlabel').textContent = 'Ganti foto';
+      } catch (e) {
+        if (this.#pemilih === pm) { kosongkan(); $('.error').textContent = e.message; }
+      } finally {
+        if (i === antre) kirim.disabled = false;
+      }
+    };
+
     this.#jaga(form, fd => {
       const data = Object.fromEntries(fd);
       for (const k of ['judul', 'deskripsi', 'wilayah', 'alamat']) data[k] = String(data[k] || '').trim();
       data.lat = data.lat === '' ? NaN : +data.lat;
       data.lng = data.lng === '' ? NaN : +data.lng;
+      data.foto = foto;
       const salah = Laporan.periksa(data);
       if (salah) throw new Error(salah);
 
